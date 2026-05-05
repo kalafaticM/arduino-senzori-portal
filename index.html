@@ -1,0 +1,3833 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino Senzori — Tehnički Priručnik | ETS Mihajlo Pupin</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a1628;
+  --bg-secondary: #0d1f3c;
+  --bg-card: #0f2444;
+  --bg-sidebar: #081420;
+  --blue-900: #0c1f3d;
+  --blue-800: #0e2a52;
+  --blue-700: #1a3f7a;
+  --blue-600: #2358a8;
+  --blue-500: #2d72d2;
+  --blue-400: #4d8fe0;
+  --blue-300: #7ab3f0;
+  --blue-200: #aad0fa;
+  --blue-100: #dceeff;
+  --cyan: #00d4ff;
+  --cyan-dim: #00a8cc;
+  --accent: #1e90ff;
+  --accent-glow: rgba(30, 144, 255, 0.15);
+  --green: #00e676;
+  --orange: #ff9100;
+  --yellow: #ffd740;
+  --red: #ff5252;
+  --text-primary: #e8f4ff;
+  --text-secondary: #9fc8ed;
+  --text-muted: #5a8ab0;
+  --border: rgba(45, 114, 210, 0.25);
+  --border-bright: rgba(77, 143, 224, 0.5);
+  --sidebar-w: 280px;
+  --header-h: 60px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-bright);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--blue-700);
+  border: 1.5px solid var(--blue-400);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: -1px;
+}
+
+.header-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
+}
+.header-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.header-divider { flex: 1; }
+
+.header-badge {
+  background: var(--blue-800);
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--blue-300);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.header-search {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  gap: 8px;
+  transition: border-color 0.2s;
+}
+.header-search:focus-within { border-color: var(--blue-400); }
+.header-search input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  width: 160px;
+}
+.header-search input::placeholder { color: var(--text-muted); }
+.search-icon { color: var(--text-muted); font-size: 13px; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  width: var(--sidebar-w);
+  height: calc(100vh - var(--header-h));
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 90;
+  padding-bottom: 24px;
+}
+
+#sidebar::-webkit-scrollbar { width: 5px; }
+#sidebar::-webkit-scrollbar-track { background: transparent; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--blue-800); border-radius: 3px; }
+
+.sidebar-section {
+  padding: 16px 0 4px;
+}
+
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 0 18px 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.nav-item:hover {
+  background: rgba(45, 114, 210, 0.1);
+  color: var(--blue-200);
+  border-left-color: var(--blue-500);
+}
+
+.nav-item.active {
+  background: rgba(45, 114, 210, 0.15);
+  color: var(--cyan);
+  border-left-color: var(--cyan);
+  font-weight: 500;
+}
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--blue-800);
+  color: var(--blue-300);
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* sensor type colors */
+.icon-temp  { background: rgba(255,82,82,0.15); color: #ff8a80; border: 1px solid rgba(255,82,82,0.3); }
+.icon-vib   { background: rgba(255,145,0,0.15); color: #ffb74d; border: 1px solid rgba(255,145,0,0.3); }
+.icon-light { background: rgba(255,215,64,0.15); color: #ffd740; border: 1px solid rgba(255,215,64,0.3); }
+.icon-mag   { background: rgba(123,97,255,0.15); color: #b39ddb; border: 1px solid rgba(123,97,255,0.3); }
+.icon-led   { background: rgba(0,230,118,0.15); color: #69f0ae; border: 1px solid rgba(0,230,118,0.3); }
+.icon-sound { background: rgba(0,212,255,0.15); color: var(--cyan); border: 1px solid rgba(0,212,255,0.3); }
+.icon-ir    { background: rgba(77,143,224,0.15); color: var(--blue-300); border: 1px solid rgba(77,143,224,0.3); }
+.icon-relay { background: rgba(255,82,82,0.1); color: #ef9a9a; border: 1px solid rgba(255,82,82,0.2); }
+.icon-misc  { background: rgba(158,158,158,0.1); color: #b0bec5; border: 1px solid rgba(158,158,158,0.2); }
+
+/* ── MAIN CONTENT ── */
+#main {
+  margin-left: var(--sidebar-w);
+  margin-top: var(--header-h);
+  padding: 32px 40px;
+  min-height: calc(100vh - var(--header-h));
+  max-width: 960px;
+}
+
+/* ── SECTIONS ── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--blue-900) 100%);
+  border: 1px solid var(--border-bright);
+  border-radius: 12px;
+  padding: 40px;
+  margin-bottom: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--cyan);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.hero h1 span { color: var(--cyan); }
+
+.hero p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 620px;
+  margin-bottom: 24px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cyan);
+  display: block;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ── CARDS GRID ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--blue-500);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--blue-400);
+  background: var(--blue-900);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.card:hover::after { transform: scaleX(1); }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card-ky {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--blue-800);
+  color: var(--blue-300);
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.card-footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── SECTION HEADERS ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.section-header .ky-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--cyan);
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.3);
+  padding: 4px 12px;
+  border-radius: 5px;
+}
+
+/* ── SENSOR DETAIL PAGE ── */
+.sensor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 700px) {
+  .sensor-grid { grid-template-columns: 1fr; }
+  #main { padding: 20px; }
+}
+
+.info-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.info-block.full-width {
+  grid-column: 1 / -1;
+}
+
+.block-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.block-title::before {
+  content: '';
+  display: block;
+  width: 3px; height: 12px;
+  background: var(--cyan);
+  border-radius: 2px;
+}
+
+.info-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+/* connections table */
+.conn-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.conn-table tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.conn-table tr:last-child { border-bottom: none; }
+
+.conn-table td {
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+.conn-table td:first-child {
+  color: var(--text-muted);
+  font-size: 12px;
+  width: 45%;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.conn-table td:last-child {
+  color: var(--cyan);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.conn-gnd { color: var(--red) !important; }
+.conn-vcc { color: var(--green) !important; }
+.conn-sig { color: var(--yellow) !important; }
+
+/* applications */
+.app-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.app-item::before {
+  content: '▸';
+  color: var(--blue-400);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+/* code block */
+.code-block {
+  background: #050e1f;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.code-topbar {
+  background: var(--blue-900);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.code-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.code-dots span {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+
+.dot-r { background: #ff5f57; }
+.dot-y { background: #febc2e; }
+.dot-g { background: #28c840; }
+
+.code-lang {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.copy-btn {
+  background: var(--blue-800);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  padding: 3px 10px;
+  cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.15s;
+}
+
+.copy-btn:hover {
+  background: var(--blue-700);
+  color: var(--text-primary);
+}
+
+pre {
+  padding: 20px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--blue-200);
+}
+
+pre::-webkit-scrollbar { height: 4px; }
+pre::-webkit-scrollbar-thumb { background: var(--blue-700); border-radius: 2px; }
+
+/* syntax highlight colors */
+.kw  { color: #7ab3f0; font-weight: 600; }
+.fn  { color: #69dafa; }
+.str { color: #ce9178; }
+.cmt { color: #4a7a95; font-style: italic; }
+.num { color: #b5cea8; }
+.pp  { color: #c586c0; }
+.tp  { color: #4ec9b0; }
+
+/* ── DIAGRAM SVG ── */
+.diagram-area {
+  background: #050e1f;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.breadcrumb a {
+  color: var(--blue-400);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.breadcrumb a:hover { color: var(--cyan); }
+
+.breadcrumb span { color: var(--text-muted); }
+
+/* ── INTRO CONTENT ── */
+.intro-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.intro-block h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.intro-block p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+
+.intro-block p:last-child { margin-bottom: 0; }
+
+.highlight-box {
+  background: rgba(0,212,255,0.06);
+  border-left: 3px solid var(--cyan);
+  border-radius: 0 6px 6px 0;
+  padding: 14px 16px;
+  margin: 16px 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* specs grid */
+.specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.spec-item {
+  background: var(--blue-900);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+
+.spec-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cyan);
+  display: block;
+}
+
+.spec-key {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── QUICK REF TABLE ── */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.ref-table th {
+  background: var(--blue-900);
+  color: var(--blue-300);
+  font-weight: 600;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-bright);
+}
+
+.ref-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.ref-table tr:last-child td { border-bottom: none; }
+
+.ref-table tr:hover td { background: rgba(45,114,210,0.07); }
+
+.ref-table td:first-child {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--cyan);
+  font-size: 12px;
+}
+
+.ref-table td:nth-child(2) {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ── SIGNAL BADGE ── */
+.sig-digital {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0,230,118,0.1);
+  border: 1px solid rgba(0,230,118,0.3);
+  color: #69f0ae;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sig-analog {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255,145,0,0.1);
+  border: 1px solid rgba(255,145,0,0.3);
+  color: #ffb74d;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* nav arrows */
+.nav-arrows {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-arrow-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.nav-arrow-btn:hover {
+  border-color: var(--blue-400);
+  color: var(--text-primary);
+  background: var(--blue-900);
+}
+
+.nav-arrow-btn span { color: var(--blue-400); font-size: 16px; }
+
+/* footer */
+footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-bottom: 32px;
+}
+
+footer strong { color: var(--blue-300); }
+
+/* scroll to top */
+.scroll-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 40px; height: 40px;
+  background: var(--blue-700);
+  border: 1px solid var(--blue-500);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 16px;
+  transition: all 0.2s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scroll-top.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.scroll-top:hover { background: var(--blue-600); }
+
+/* progress bar */
+.progress-bar {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--border);
+  z-index: 99;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue-500), var(--cyan));
+  width: 0%;
+  transition: width 0.1s ease;
+}
+
+/* mobile hamburger */
+#menu-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  #menu-toggle { display: flex; }
+  #sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+  #sidebar.open { transform: translateX(0); }
+  #main { margin-left: 0; padding: 16px; }
+  .specs-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero { padding: 24px; }
+  .hero h1 { font-size: 22px; }
+  .hero-stats { flex-wrap: wrap; gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- HEADER -->
+<header>
+  <button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+  <a class="header-logo" onclick="showSection('home')" style="cursor:pointer">
+    <div class="logo-icon">Ar</div>
+    <div>
+      <div class="header-title">Arduino Senzori</div>
+      <div class="header-sub">Tehnički Priručnik · ETS Mihajlo Pupin</div>
+    </div>
+  </a>
+  <div class="header-divider"></div>
+  <div class="header-search">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Pretraži senzore..." oninput="filterSensors()">
+  </div>
+  <div class="header-badge">v1.0 · 2024</div>
+</header>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Uvod</div>
+    <a class="nav-item active" id="nav-home" onclick="showSection('home')">
+      <div class="nav-icon icon-misc">⌂</div> Početna
+    </a>
+    <a class="nav-item" id="nav-arduino" onclick="showSection('arduino')">
+      <div class="nav-icon icon-misc">∞</div> Šta je Arduino?
+    </a>
+    <a class="nav-item" id="nav-mcu" onclick="showSection('mcu')">
+      <div class="nav-icon icon-misc">μ</div> Mikrokontroler
+    </a>
+    <a class="nav-item" id="nav-ref" onclick="showSection('ref')">
+      <div class="nav-icon icon-misc">≡</div> Brza Referenca
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Temperatura</div>
+    <a class="nav-item sensor-nav" id="nav-ky001" onclick="showSensor('ky001')">
+      <div class="nav-icon icon-temp">T°</div> KY-001 <span class="nav-badge">DS18B20</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky013" onclick="showSensor('ky013')">
+      <div class="nav-icon icon-temp">T°</div> KY-013 <span class="nav-badge">NTC</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky015" onclick="showSensor('ky015')">
+      <div class="nav-icon icon-temp">TH</div> KY-015 <span class="nav-badge">DHT11</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky028" onclick="showSensor('ky028')">
+      <div class="nav-icon icon-temp">T°</div> KY-028 <span class="nav-badge">NTC</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Vibr. / Pokret</div>
+    <a class="nav-item sensor-nav" id="nav-ky002" onclick="showSensor('ky002')">
+      <div class="nav-icon icon-vib">~</div> KY-002 <span class="nav-badge">SW-18</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky020" onclick="showSensor('ky020')">
+      <div class="nav-icon icon-vib">↕</div> KY-020 <span class="nav-badge">Tilt</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky031" onclick="showSensor('ky031')">
+      <div class="nav-icon icon-vib">!</div> KY-031 <span class="nav-badge">Knock</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Magnetni</div>
+    <a class="nav-item sensor-nav" id="nav-ky003" onclick="showSensor('ky003')">
+      <div class="nav-icon icon-mag">H</div> KY-003 <span class="nav-badge">Hall</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky021" onclick="showSensor('ky021')">
+      <div class="nav-icon icon-mag">M</div> KY-021 <span class="nav-badge">Reed</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky024" onclick="showSensor('ky024')">
+      <div class="nav-icon icon-mag">H</div> KY-024 <span class="nav-badge">Hall</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky025" onclick="showSensor('ky025')">
+      <div class="nav-icon icon-mag">R</div> KY-025 <span class="nav-badge">Reed</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Svetlo / Optički</div>
+    <a class="nav-item sensor-nav" id="nav-ky018" onclick="showSensor('ky018')">
+      <div class="nav-icon icon-light">☀</div> KY-018 <span class="nav-badge">LDR</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky010" onclick="showSensor('ky010')">
+      <div class="nav-icon icon-light">⊕</div> KY-010 <span class="nav-badge">Optički</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky026" onclick="showSensor('ky026')">
+      <div class="nav-icon icon-light">🔥</div> KY-026 <span class="nav-badge">Plamen</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Infracrveni</div>
+    <a class="nav-item sensor-nav" id="nav-ky005" onclick="showSensor('ky005')">
+      <div class="nav-icon icon-ir">IR</div> KY-005 <span class="nav-badge">TX</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky022" onclick="showSensor('ky022')">
+      <div class="nav-icon icon-ir">IR</div> KY-022 <span class="nav-badge">RX</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">LED Moduli</div>
+    <a class="nav-item sensor-nav" id="nav-ky009" onclick="showSensor('ky009')">
+      <div class="nav-icon icon-led">RGB</div> KY-009 <span class="nav-badge">RGB</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky011" onclick="showSensor('ky011')">
+      <div class="nav-icon icon-led">2C</div> KY-011 <span class="nav-badge">2-boje</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky016" onclick="showSensor('ky016')">
+      <div class="nav-icon icon-led">RGB</div> KY-016 <span class="nav-badge">3-boje</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Zvuk</div>
+    <a class="nav-item sensor-nav" id="nav-ky006" onclick="showSensor('ky006')">
+      <div class="nav-icon icon-sound">♫</div> KY-006 <span class="nav-badge">Pasiv.</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky012" onclick="showSensor('ky012')">
+      <div class="nav-icon icon-sound">♪</div> KY-012 <span class="nav-badge">Aktiv.</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky037" onclick="showSensor('ky037')">
+      <div class="nav-icon icon-sound">🎤</div> KY-037 <span class="nav-badge">Mik.</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Praćenje / Prepreke</div>
+    <a class="nav-item sensor-nav" id="nav-ky032" onclick="showSensor('ky032')">
+      <div class="nav-icon icon-ir">OA</div> KY-032 <span class="nav-badge">IR Prepr.</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky033" onclick="showSensor('ky033')">
+      <div class="nav-icon icon-ir">LF</div> KY-033 <span class="nav-badge">Linija</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Nagib / Živa</div>
+    <a class="nav-item sensor-nav" id="nav-ky027" onclick="showSensor('ky027')">
+      <div class="nav-icon icon-misc">⊘</div> KY-027 <span class="nav-badge">Živa+LED</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Dodir / Bio</div>
+    <a class="nav-item sensor-nav" id="nav-ky036" onclick="showSensor('ky036')">
+      <div class="nav-icon icon-misc">∿</div> KY-036 <span class="nav-badge">Touch</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky039" onclick="showSensor('ky039')">
+      <div class="nav-icon icon-temp">♥</div> KY-039 <span class="nav-badge">Puls</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Ostali</div>
+    <a class="nav-item sensor-nav" id="nav-ky004" onclick="showSensor('ky004')">
+      <div class="nav-icon icon-misc">◻</div> KY-004 <span class="nav-badge">Taster</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky008" onclick="showSensor('ky008')">
+      <div class="nav-icon icon-misc">✦</div> KY-008 <span class="nav-badge">Laser</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky019" onclick="showSensor('ky019')">
+      <div class="nav-icon icon-relay">⚡</div> KY-019 <span class="nav-badge">Relej</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky023" onclick="showSensor('ky023')">
+      <div class="nav-icon icon-misc">⊕</div> KY-023 <span class="nav-badge">Joystick</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky029" onclick="showSensor('ky029')">
+      <div class="nav-icon icon-led">2C</div> KY-029 <span class="nav-badge">LED 3mm</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky034" onclick="showSensor('ky034')">
+      <div class="nav-icon icon-led">7C</div> KY-034 <span class="nav-badge">Flash</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky035" onclick="showSensor('ky035')">
+      <div class="nav-icon icon-mag">B</div> KY-035 <span class="nav-badge">Bihor</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky038" onclick="showSensor('ky038')">
+      <div class="nav-icon icon-sound">🎤</div> KY-038 <span class="nav-badge">Zvuk</span>
+    </a>
+    <a class="nav-item sensor-nav" id="nav-ky040" onclick="showSensor('ky040')">
+      <div class="nav-icon icon-misc">↻</div> KY-040 <span class="nav-badge">Enkod.</span>
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- ═══════ HOME ═══════ -->
+<div class="section active" id="section-home">
+  <div class="hero">
+    <div class="hero-tag">📖 Tehnički Priručnik</div>
+    <h1>Arduino <span>Senzori</span><br>Kompletni Vodič</h1>
+    <p>Priručnik za učenike ETS "Mihajlo Pupin" koji pokriva sve KY senzorske module — od jednostavnih do naprednih. Svaki senzor uključuje opis rada, šemu povezivanja i primer Arduino koda.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">37</span><span class="stat-label">Senzora</span></div>
+      <div class="stat"><span class="stat-num">37</span><span class="stat-label">Kod primera</span></div>
+      <div class="stat"><span class="stat-num">10</span><span class="stat-label">Kategorija</span></div>
+      <div class="stat"><span class="stat-num">5V</span><span class="stat-label">Napon rada</span></div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;font-size:13px;color:var(--text-muted);">Klikni na senzor ili koristi bočni meni za navigaciju</div>
+
+  <div class="cards-grid" id="sensorCards">
+
+    <!-- Temperature -->
+    <div class="card" onclick="showSensor('ky001')">
+      <div class="card-header">
+        <div class="nav-icon icon-temp" style="width:28px;height:28px;font-size:12px">T°</div>
+        <span class="card-ky">KY-001</span>
+        <span class="card-title">Temperaturni Senzor</span>
+      </div>
+      <div class="card-desc">DS18B20 digitalni senzor temperature. Opseg −55°C do +125°C, tačnost ±0.5°C.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ff8a80;border-color:rgba(255,82,82,0.3);background:rgba(255,82,82,0.08)">TEMPERATURA</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky002')">
+      <div class="card-header">
+        <div class="nav-icon icon-vib" style="width:28px;height:28px;font-size:12px">~</div>
+        <span class="card-ky">KY-002</span>
+        <span class="card-title">Vibracioni Senzor</span>
+      </div>
+      <div class="card-desc">SW-18010P senzor koji detektuje vibracije i potrese. Resetuje se automatski.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffb74d;border-color:rgba(255,145,0,0.3);background:rgba(255,145,0,0.08)">VIBRACIJA</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky003')">
+      <div class="card-header">
+        <div class="nav-icon icon-mag" style="width:28px;height:28px;font-size:12px">H</div>
+        <span class="card-ky">KY-003</span>
+        <span class="card-title">Hall Magnetni Senzor</span>
+      </div>
+      <div class="card-desc">3141 Hall-efekat senzor za detekciju magnetnog polja. LED indikator.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b39ddb;border-color:rgba(123,97,255,0.3);background:rgba(123,97,255,0.08)">MAGNETNI</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky004')">
+      <div class="card-header">
+        <div class="nav-icon icon-misc" style="width:28px;height:28px;font-size:12px">◻</div>
+        <span class="card-ky">KY-004</span>
+        <span class="card-title">Taster Modul</span>
+      </div>
+      <div class="card-desc">Momentalni taster sa spring-reset mehanizmom. Sila pritiska 180–230g.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b0bec5;border-color:rgba(158,158,158,0.3);background:rgba(158,158,158,0.08)">ULAZ</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky005')">
+      <div class="card-header">
+        <div class="nav-icon icon-ir" style="width:28px;height:28px;font-size:12px">IR</div>
+        <span class="card-ky">KY-005</span>
+        <span class="card-title">IR Emisioni Senzor</span>
+      </div>
+      <div class="card-desc">Infracrveni predajnik (TX), frekvencija 38kHz, dijametar 5mm. Par sa KY-022.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#7ab3f0;border-color:rgba(77,143,224,0.3);background:rgba(77,143,224,0.08)">INFRACRVENI</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky006')">
+      <div class="card-header">
+        <div class="nav-icon icon-sound" style="width:28px;height:28px;font-size:12px">♫</div>
+        <span class="card-ky">KY-006</span>
+        <span class="card-title">Pasivni Zujalica</span>
+      </div>
+      <div class="card-desc">Pasivni piezo buzzer 1.5–2.5kHz. Zahteva signal sa kašnjenjem.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:var(--cyan);border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.08)">ZVUK</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky008')">
+      <div class="card-header">
+        <div class="nav-icon icon-misc" style="width:28px;height:28px;font-size:12px">✦</div>
+        <span class="card-ky">KY-008</span>
+        <span class="card-title">Laser Senzor</span>
+      </div>
+      <div class="card-desc">650nm crvena laser dioda. Kombinuje se sa fotootpornikom za detekciju.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffd740;border-color:rgba(255,215,64,0.3);background:rgba(255,215,64,0.08)">LASER</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky009')">
+      <div class="card-header">
+        <div class="nav-icon icon-led" style="width:28px;height:28px;font-size:12px">RGB</div>
+        <span class="card-ky">KY-009</span>
+        <span class="card-title">RGB LED SMD Modul</span>
+      </div>
+      <div class="card-desc">Trobojna LED (R, G, B) sa PWM kontrolom. Mešanje boja analogWrite().</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#69f0ae;border-color:rgba(0,230,118,0.3);background:rgba(0,230,118,0.08)">LED</span>
+        <span class="sig-digital">PWM</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky010')">
+      <div class="card-header">
+        <div class="nav-icon icon-light" style="width:28px;height:28px;font-size:12px">⊕</div>
+        <span class="card-ky">KY-010</span>
+        <span class="card-title">Optički Prekidač</span>
+      </div>
+      <div class="card-desc">Foto-interrupter senzor — detektuje objekat koji prolazi kroz U-slot.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffd740;border-color:rgba(255,215,64,0.3);background:rgba(255,215,64,0.08)">OPTIČKI</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky011')">
+      <div class="card-header">
+        <div class="nav-icon icon-led" style="width:28px;height:28px;font-size:12px">2C</div>
+        <span class="card-ky">KY-011</span>
+        <span class="card-title">Dvobojna LED</span>
+      </div>
+      <div class="card-desc">Crvena i zelena LED u jednom modulu. Mešanje daje žutu.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#69f0ae;border-color:rgba(0,230,118,0.3);background:rgba(0,230,118,0.08)">LED</span>
+        <span class="sig-digital">PWM</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky012')">
+      <div class="card-header">
+        <div class="nav-icon icon-sound" style="width:28px;height:28px;font-size:12px">♪</div>
+        <span class="card-ky">KY-012</span>
+        <span class="card-title">Aktivni Buzzer</span>
+      </div>
+      <div class="card-desc">Aktivni piezo buzzer 2.5kHz ±300Hz. Zvuk generisanjem samo napona.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:var(--cyan);border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.08)">ZVUK</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky013')">
+      <div class="card-header">
+        <div class="nav-icon icon-temp" style="width:28px;height:28px;font-size:12px">T°</div>
+        <span class="card-ky">KY-013</span>
+        <span class="card-title">Termistor NTC</span>
+      </div>
+      <div class="card-desc">NTC termistor za analogno merenje temperature. Steinhart-Hart jednačina.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ff8a80;border-color:rgba(255,82,82,0.3);background:rgba(255,82,82,0.08)">TEMPERATURA</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky015')">
+      <div class="card-header">
+        <div class="nav-icon icon-temp" style="width:28px;height:28px;font-size:12px">TH</div>
+        <span class="card-ky">KY-015</span>
+        <span class="card-title">Temp. i Vlažnost DHT11</span>
+      </div>
+      <div class="card-desc">DHT11 — temp. 0–50°C ±2°C, vlažnost 20–90% ±5%. Žica do 20m.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ff8a80;border-color:rgba(255,82,82,0.3);background:rgba(255,82,82,0.08)">TEMP+VLAŽNOST</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky018')">
+      <div class="card-header">
+        <div class="nav-icon icon-light" style="width:28px;height:28px;font-size:12px">☀</div>
+        <span class="card-ky">KY-018</span>
+        <span class="card-title">Fotootpornik LDR</span>
+      </div>
+      <div class="card-desc">Light Dependent Resistor — otpor se smanjuje sa svetlošću. Analogni izlaz.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffd740;border-color:rgba(255,215,64,0.3);background:rgba(255,215,64,0.08)">SVETLO</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky019')">
+      <div class="card-header">
+        <div class="nav-icon icon-relay" style="width:28px;height:28px;font-size:12px">⚡</div>
+        <span class="card-ky">KY-019</span>
+        <span class="card-title">5V Relej Modul</span>
+      </div>
+      <div class="card-desc">Elektromehanički relej. Kontroliše AC uređaje putem Arduina.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ef9a9a;border-color:rgba(255,82,82,0.2);background:rgba(255,82,82,0.06)">RELEJ</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky022')">
+      <div class="card-header">
+        <div class="nav-icon icon-ir" style="width:28px;height:28px;font-size:12px">IR</div>
+        <span class="card-ky">KY-022</span>
+        <span class="card-title">IR Prijemnik</span>
+      </div>
+      <div class="card-desc">Infracrveni prijemnik (RX) 38kHz. Dekodira signale sa daljinskog.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#7ab3f0;border-color:rgba(77,143,224,0.3);background:rgba(77,143,224,0.08)">INFRACRVENI</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky023')">
+      <div class="card-header">
+        <div class="nav-icon icon-misc" style="width:28px;height:28px;font-size:12px">⊕</div>
+        <span class="card-ky">KY-023</span>
+        <span class="card-title">Joystick XY</span>
+      </div>
+      <div class="card-desc">Dvoosni analogni joystick sa pritiskom. X, Y os + SW taster.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b0bec5;border-color:rgba(158,158,158,0.3);background:rgba(158,158,158,0.08)">ULAZ</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky026')">
+      <div class="card-header">
+        <div class="nav-icon icon-light" style="width:28px;height:28px;font-size:12px">🔥</div>
+        <span class="card-ky">KY-026</span>
+        <span class="card-title">Senzor Plamena</span>
+      </div>
+      <div class="card-desc">IR detektor plamena, opseg 760–1100nm. Digitalni i analogni izlaz.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffb74d;border-color:rgba(255,145,0,0.3);background:rgba(255,145,0,0.08)">PLAMEN</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky040')">
+      <div class="card-header">
+        <div class="nav-icon icon-misc" style="width:28px;height:28px;font-size:12px">↻</div>
+        <span class="card-ky">KY-040</span>
+        <span class="card-title">Rotacioni Enkoder</span>
+      </div>
+      <div class="card-desc">Inkrementalni enkoder sa tasterom. 20 impulsa/obrtaju, lepi klik.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b0bec5;border-color:rgba(158,158,158,0.3);background:rgba(158,158,158,0.08)">ULAZ</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky027')">
+      <div class="card-header">
+        <div class="nav-icon icon-misc" style="width:28px;height:28px;font-size:12px">⊘</div>
+        <span class="card-ky">KY-027</span>
+        <span class="card-title">Magic Light Cup</span>
+      </div>
+      <div class="card-desc">Živin nagibni prekidač + nezavisna LED. Efekt "sipanja svetlosti" između dve čaše.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffb74d;border-color:rgba(255,145,0,0.3);background:rgba(255,145,0,0.08)">NAGIB</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky029')">
+      <div class="card-header">
+        <div class="nav-icon icon-led" style="width:28px;height:28px;font-size:12px">2C</div>
+        <span class="card-ky">KY-029</span>
+        <span class="card-title">Yin Yi LED 3mm</span>
+      </div>
+      <div class="card-desc">Dvobojna LED (crvena+zelena) u 3mm DIP formatu. Kompaktnija verzija KY-011.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#69f0ae;border-color:rgba(0,230,118,0.3);background:rgba(0,230,118,0.08)">LED</span>
+        <span class="sig-digital">PWM</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky032')">
+      <div class="card-header">
+        <div class="nav-icon icon-ir" style="width:28px;height:28px;font-size:12px">OA</div>
+        <span class="card-ky">KY-032</span>
+        <span class="card-title">Senzor za Prepreke</span>
+      </div>
+      <div class="card-desc">IR predajnik+prijemnik za detekciju prepreka 0–40cm. Domet podešava trimer.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#7ab3f0;border-color:rgba(77,143,224,0.3);background:rgba(77,143,224,0.08)">IR</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky033')">
+      <div class="card-header">
+        <div class="nav-icon icon-ir" style="width:28px;height:28px;font-size:12px">LF</div>
+        <span class="card-ky">KY-033</span>
+        <span class="card-title">Hunt — Praćenje Linije</span>
+      </div>
+      <div class="card-desc">IR line follower senzor. Detektuje crnu/belu površinu ispod modula. Osnova za robote.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#7ab3f0;border-color:rgba(77,143,224,0.3);background:rgba(77,143,224,0.08)">OPTIČKI</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky034')">
+      <div class="card-header">
+        <div class="nav-icon icon-led" style="width:28px;height:28px;font-size:12px">7C</div>
+        <span class="card-ky">KY-034</span>
+        <span class="card-title">7-Colour Flash LED</span>
+      </div>
+      <div class="card-desc">LED sa ugrađenim kontrolerom koji automatski menja 7 boja. Arduino = samo prekidač.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#69f0ae;border-color:rgba(0,230,118,0.3);background:rgba(0,230,118,0.08)">LED</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky035')">
+      <div class="card-header">
+        <div class="nav-icon icon-mag" style="width:28px;height:28px;font-size:12px">B</div>
+        <span class="card-ky">KY-035</span>
+        <span class="card-title">Bihor Magnetni Senzor</span>
+      </div>
+      <div class="card-desc">Analogni Hall senzor bez komparatora. Direktni napon proporcionalan jačini polja.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b39ddb;border-color:rgba(123,97,255,0.3);background:rgba(123,97,255,0.08)">MAGNETNI</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky036')">
+      <div class="card-header">
+        <div class="nav-icon icon-misc" style="width:28px;height:28px;font-size:12px">∿</div>
+        <span class="card-ky">KY-036</span>
+        <span class="card-title">Metal Touch Senzor</span>
+      </div>
+      <div class="card-desc">Dodir metalne elektrode menja signal. NPN tranzistor baza = senzorska tačka. Analog+Digital.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b0bec5;border-color:rgba(158,158,158,0.3);background:rgba(158,158,158,0.08)">DODIR</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky038')">
+      <div class="card-header">
+        <div class="nav-icon icon-sound" style="width:28px;height:28px;font-size:12px">🔊</div>
+        <span class="card-ky">KY-038</span>
+        <span class="card-title">Zvučni Senzor (Sound)</span>
+      </div>
+      <div class="card-desc">Pojačani mikrofon za detekciju buke, pljeska, udarca. Analog+Digital. Razl. od KY-037.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:var(--cyan);border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.08)">ZVUK</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky039')">
+      <div class="card-header">
+        <div class="nav-icon icon-temp" style="width:28px;height:28px;font-size:12px">♥</div>
+        <span class="card-ky">KY-039</span>
+        <span class="card-title">Senzor Otkucaja Srca</span>
+      </div>
+      <div class="card-desc">IR LED + fotodioda za detekciju pulsa. Prst između elemenata. Princip pulsnog oksimetra.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ff8a80;border-color:rgba(255,82,82,0.3);background:rgba(255,82,82,0.08)">BIO</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky016')">
+      <div class="card-header">
+        <div class="nav-icon icon-led" style="width:28px;height:28px;font-size:12px">RGB</div>
+        <span class="card-ky">KY-016</span>
+        <span class="card-title">RGB LED 5mm (3-Colour)</span>
+      </div>
+      <div class="card-desc">Trobojna 5mm DIP LED sa otpornicima 150Ω. PWM mešanje boja. Razlika: DIP format vs SMD (KY-009).</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#69f0ae;border-color:rgba(0,230,118,0.3);background:rgba(0,230,118,0.08)">LED</span>
+        <span class="sig-digital">PWM</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky017')">
+      <div class="card-header">
+        <div class="nav-icon icon-vib" style="width:28px;height:28px;font-size:12px">Hg</div>
+        <span class="card-ky">KY-017</span>
+        <span class="card-title">Mercury Tilt Optički</span>
+      </div>
+      <div class="card-desc">Živin nagibni prekidač + 680Ω otpornik + LED indikator. Živa spaja kontakte pri nagibu.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffb74d;border-color:rgba(255,145,0,0.3);background:rgba(255,145,0,0.08)">NAGIB</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky020')">
+      <div class="card-header">
+        <div class="nav-icon icon-vib" style="width:28px;height:28px;font-size:12px">↕</div>
+        <span class="card-ky">KY-020</span>
+        <span class="card-title">Tilt Switch (Nagib)</span>
+      </div>
+      <div class="card-desc">Metalna kuglica u cilindru detektuje nagib. Statički senzor — apsolutni ugao, ne ubrzanje.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffb74d;border-color:rgba(255,145,0,0.3);background:rgba(255,145,0,0.08)">NAGIB</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky021')">
+      <div class="card-header">
+        <div class="nav-icon icon-mag" style="width:28px;height:28px;font-size:12px">M</div>
+        <span class="card-ky">KY-021</span>
+        <span class="card-title">Mini Reed Modul</span>
+      </div>
+      <div class="card-desc">Reed prekidač — feromagnetne trake se spajaju u prisustvu magneta. Tiha operacija.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b39ddb;border-color:rgba(123,97,255,0.3);background:rgba(123,97,255,0.08)">MAGNETNI</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky024')">
+      <div class="card-header">
+        <div class="nav-icon icon-mag" style="width:28px;height:28px;font-size:12px">H</div>
+        <span class="card-ky">KY-024</span>
+        <span class="card-title">Linearni Hall Senzor</span>
+      </div>
+      <div class="card-desc">Analogni + digitalni izlaz. Meri polaritet i jačinu magnetnog polja. Trimer osetljivosti.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b39ddb;border-color:rgba(123,97,255,0.3);background:rgba(123,97,255,0.08)">MAGNETNI</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky025')">
+      <div class="card-header">
+        <div class="nav-icon icon-mag" style="width:28px;height:28px;font-size:12px">R</div>
+        <span class="card-ky">KY-025</span>
+        <span class="card-title">Reed Modul (sa trimerom)</span>
+      </div>
+      <div class="card-desc">Reed prekidač sa komparatorom i podešavanjem praga. Digitalni i analogni izlaz.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#b39ddb;border-color:rgba(123,97,255,0.3);background:rgba(123,97,255,0.08)">MAGNETNI</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky028')">
+      <div class="card-header">
+        <div class="nav-icon icon-temp" style="width:28px;height:28px;font-size:12px">T°</div>
+        <span class="card-ky">KY-028</span>
+        <span class="card-title">NTC + Komparator (Prag)</span>
+      </div>
+      <div class="card-desc">NTC termistor sa LM393 komparatorom. Digitalni alarm + analogni izlaz. Trimer prag.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ff8a80;border-color:rgba(255,82,82,0.3);background:rgba(255,82,82,0.08)">TEMPERATURA</span>
+        <span class="sig-digital">DIGITAL</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky031')">
+      <div class="card-header">
+        <div class="nav-icon icon-vib" style="width:28px;height:28px;font-size:12px">!</div>
+        <span class="card-ky">KY-031</span>
+        <span class="card-title">Knock Sensor (Udarac)</span>
+      </div>
+      <div class="card-desc">Piezoelektrični senzor za detekciju direktnog udarca. Razlika od KY-002: tačan udarac vs vibracija.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:#ffb74d;border-color:rgba(255,145,0,0.3);background:rgba(255,145,0,0.08)">UDARAC</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="showSensor('ky037')">
+      <div class="card-header">
+        <div class="nav-icon icon-sound" style="width:28px;height:28px;font-size:12px">🎤</div>
+        <span class="card-ky">KY-037</span>
+        <span class="card-title">Mikrofonski Senzor</span>
+      </div>
+      <div class="card-desc">Elektret mikrofon sa pojačivačem. Analogni signal + digitalni prag. Trimer osetljivosti.</div>
+      <div class="card-footer">
+        <span class="tag" style="color:var(--cyan);border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.08)">ZVUK</span>
+        <span class="sig-analog">ANALOG</span>
+      </div>
+    </div>
+
+  </div><!-- /cards-grid -->
+
+  <footer>
+    <strong>Arduino Senzori — Tehnički Priručnik</strong><br>
+    Elektrotehnička škola "Mihajlo Pupin" · Futoška 17, Novi Sad<br>
+    Predmet: Elementi IoT sistema · Izvor: Sathish Janani, "Learn Arduino Sensors"
+  </footer>
+</div>
+
+<!-- ═══════ ARDUINO INTRO ═══════ -->
+<div class="section" id="section-arduino">
+  <div class="breadcrumb">
+    <a onclick="showSection('home')">Početna</a>
+    <span>›</span> Uvod u Arduino
+  </div>
+  <div class="section-header">
+    <h2>Šta je Arduino?</h2>
+    <span class="ky-label">UVOD</span>
+  </div>
+
+  <div class="intro-block">
+    <h3>🔌 Open-Source Platforma</h3>
+    <p>Arduino je open-source razvojna platforma koja se sastoji od hardvera i softvera. Zasniva se na mikrokontrolerima iz Atmega serije i programira se u jeziku koji je derivat C/C++. Platforma je postala izuzetno popularna zahvaljujući pristupačnoj ceni, maloj potrošnji energije i jednostavnom razvoju.</p>
+    <p>Arduino se koristi u IoT projektima širom sveta — od pametnih domova do industrijskih sistema. Može primati digitalne i analogne signale, a programira se bez posebnih programatora (direktno putem USB kabla).</p>
+
+    <div class="highlight-box">
+      💡 Arduino UNO je najčešće korišćena varijanta — opremljena je Atmega328P mikrokontrolerima, 14 digitalnih i 6 analognih pinova, i napaja se sa 5V ili putem USB-a.
+    </div>
+  </div>
+
+  <div class="specs-grid" style="margin-bottom:20px">
+    <div class="spec-item"><span class="spec-val">14</span><span class="spec-key">Digitalni pinovi</span></div>
+    <div class="spec-item"><span class="spec-val">6</span><span class="spec-key">Analogni pinovi</span></div>
+    <div class="spec-item"><span class="spec-val">5V</span><span class="spec-key">Radni napon</span></div>
+    <div class="spec-item"><span class="spec-val">16MHz</span><span class="spec-key">Clock Speed</span></div>
+    <div class="spec-item"><span class="spec-val">32KB</span><span class="spec-key">Flash memorija</span></div>
+    <div class="spec-item"><span class="spec-val">2KB</span><span class="spec-key">SRAM</span></div>
+  </div>
+
+  <div class="intro-block">
+    <h3>📌 Pinovi na Ploči</h3>
+    <p><strong style="color:var(--text-primary)">Digitalni pinovi (0–13):</strong> Mogu se koristiti kao ulaz (INPUT) ili izlaz (OUTPUT). Pinovi 3, 5, 6, 9, 10 i 11 podržavaju PWM (Pulse Width Modulation) za analognu simulaciju.</p>
+    <p><strong style="color:var(--text-primary)">Analogni pinovi (A0–A5):</strong> Primaju analogni signal i konvertuju ga u vrednost 0–1023 putem 10-bitnog ADC konvertera.</p>
+    <p><strong style="color:var(--text-primary)">Napajanje:</strong> 3.3V i 5V pinovi za napajanje senzora. GND (masa) pinovi za zatvaranje kola.</p>
+  </div>
+
+  <div class="intro-block">
+    <h3>⚡ Kako Arduino "misli"</h3>
+    <p>Svaki Arduino program ima dve funkcije:</p>
+    <div class="code-block" style="margin-top:12px">
+      <div class="code-topbar">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-lang">Arduino C++</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+      </div>
+<pre><span class="cmt">// setup() — izvršava se JEDNOM pri pokretanju</span>
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">13</span>, <span class="kw">OUTPUT</span>);   <span class="cmt">// Definiši pin 13 kao izlaz</span>
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);    <span class="cmt">// Otvori serijsku komunikaciju</span>
+}
+
+<span class="cmt">// loop() — izvršava se BESKONAČNO</span>
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, <span class="kw">HIGH</span>);  <span class="cmt">// LED upali</span>
+  <span class="fn">delay</span>(<span class="num">1000</span>);               <span class="cmt">// Čekaj 1 sekund</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, <span class="kw">LOW</span>);   <span class="cmt">// LED ugasi</span>
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MCU ═══════ -->
+<div class="section" id="section-mcu">
+  <div class="breadcrumb">
+    <a onclick="showSection('home')">Početna</a>
+    <span>›</span> Mikrokontroler
+  </div>
+  <div class="section-header">
+    <h2>Šta je Mikrokontroler?</h2>
+    <span class="ky-label">TEORIJA</span>
+  </div>
+
+  <div class="intro-block">
+    <h3>🧠 Mikrokontroler vs Mikroprocesor</h3>
+    <p>Mikroprocesor je "mozak" računara — vrši računske operacije, ali mu trebaju spoljni čipovi za memoriju, I/O, itd. Mikrokontroler je sistem na jednom čipu — ima ugrađeni procesor, RAM, Flash memoriju i I/O portove.</p>
+    <div class="highlight-box">
+      Atmega328P koji se koristi u Arduino UNO ima: 8-bitnu arhitekturu, 28 pinova, 32KB Flash, 2KB SRAM i radi na 16MHz.
+    </div>
+    <p>Zbog male memorije i brzine mikrokontroleri nisu namenjeni za složene operacije, ali su savršeni za IoT primenu: čitanje senzora, upravljanje aktuatorima, komunikaciju.</p>
+  </div>
+
+  <div class="intro-block">
+    <h3>📊 Poređenje: Arduino vs Raspberry Pi vs PIC</h3>
+    <div style="overflow-x:auto; margin-top:8px">
+    <table class="ref-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Osobina</th>
+          <th>Arduino UNO</th>
+          <th>Raspberry Pi</th>
+          <th>PIC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Tip</td><td>Mikrokontroler</td><td>Miniračunar</td><td>Mikrokontroler</td></tr>
+        <tr><td>OS</td><td>Nema</td><td>Linux</td><td>Nema</td></tr>
+        <tr><td>Programski jezik</td><td>C/C++ (Arduino)</td><td>Python, C, itd.</td><td>C, Assembly</td></tr>
+        <tr><td>Cena</td><td>~5–15€</td><td>~40–80€</td><td>Varijabilna</td></tr>
+        <tr><td>Potrošnja</td><td>Veoma mala</td><td>Umerena</td><td>Veoma mala</td></tr>
+        <tr><td>Primena</td><td>Senzori, IoT</td><td>Kompleksni sistemi</td><td>Industrijska</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ REFERENCE ═══════ -->
+<div class="section" id="section-ref">
+  <div class="breadcrumb">
+    <a onclick="showSection('home')">Početna</a>
+    <span>›</span> Brza Referenca
+  </div>
+  <div class="section-header">
+    <h2>Brza Referenca — Svi Senzori</h2>
+    <span class="ky-label">TABELA</span>
+  </div>
+
+  <div class="info-block">
+    <table class="ref-table">
+      <thead>
+        <tr><th>KY#</th><th>Naziv</th><th>Tip signala</th><th>Pinovi</th><th>Napomene</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>KY-001</td><td>Temperaturni DS18B20</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin4, VCC→5V, GND</td><td>1-Wire, OneWire lib</td></tr>
+        <tr><td>KY-002</td><td>Vibracioni SW-18010P</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin10, VCC→5V, GND</td><td>LED→Pin13</td></tr>
+        <tr><td>KY-003</td><td>Hall Magnetni A3141</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin10, VCC→5V, GND</td><td>LED→Pin13</td></tr>
+        <tr><td>KY-004</td><td>Taster F-KV17XX</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin10, VCC→5V, GND</td><td>Spring-reset</td></tr>
+        <tr><td>KY-005</td><td>IR Predajnik</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin3/Pin9, GND</td><td>38kHz, IRremote lib</td></tr>
+        <tr><td>KY-006</td><td>Pasivni Buzzer</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin8, GND</td><td>Treba PWM signal</td></tr>
+        <tr><td>KY-008</td><td>Laser 650nm</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin13, VCC→5V, GND</td><td>⚠ Nikad u oči!</td></tr>
+        <tr><td>KY-009</td><td>RGB LED SMD</td><td><span class="sig-digital">PWM</span></td><td>R→10, G→11, B→12, GND</td><td>analogWrite()</td></tr>
+        <tr><td>KY-010</td><td>Optički Prekidač</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin10, VCC→5V, GND</td><td>Foto-interrupter</td></tr>
+        <tr><td>KY-011</td><td>Dvobojna LED</td><td><span class="sig-digital">PWM</span></td><td>R→11, G→10, GND</td><td>Mešanje=žuta</td></tr>
+        <tr><td>KY-012</td><td>Aktivni Buzzer</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin13, GND</td><td>2.5kHz automatski</td></tr>
+        <tr><td>KY-013</td><td>NTC Termistor</td><td><span class="sig-analog">ANALOG</span></td><td>Signal→A0, VCC→5V, GND</td><td>Steinhart-Hart</td></tr>
+        <tr><td>KY-015</td><td>DHT11 Temp+Vlažnost</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin(user), VCC→5V, GND</td><td>DHT.h lib, ≤20m</td></tr>
+        <tr><td>KY-018</td><td>Fotootpornik LDR</td><td><span class="sig-analog">ANALOG</span></td><td>Signal→A0, VCC→5V, GND</td><td>0=svetlo, 1023=mrak</td></tr>
+        <tr><td>KY-019</td><td>5V Relej</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin, VCC→5V, GND</td><td>NC/NO/COM kontakti</td></tr>
+        <tr><td>KY-020</td><td>Tilt Switch (Nagib)</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin10, VCC→5V, GND</td><td>Živa kugla</td></tr>
+        <tr><td>KY-022</td><td>IR Prijemnik</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin11, VCC→5V, GND</td><td>IRremote lib</td></tr>
+        <tr><td>KY-023</td><td>Joystick XY+SW</td><td><span class="sig-analog">ANALOG</span></td><td>X→A0, Y→A1, SW→Pin2</td><td>512=centar</td></tr>
+        <tr><td>KY-026</td><td>Senzor Plamena</td><td><span class="sig-digital">DIGITAL</span></td><td>DO→Pin, AO→Ax, VCC→5V, GND</td><td>760–1100nm</td></tr>
+        <tr><td>KY-027</td><td>Magic Light Cup (Živa+LED)</td><td><span class="sig-digital">DIGITAL</span></td><td>S→Pin8, L→Pin9(PWM), VCC→5V, GND</td><td>4 pina, 2 para</td></tr>
+        <tr><td>KY-028</td><td>NTC + Komparator</td><td><span class="sig-digital">DIGITAL</span></td><td>D0→Pin2, A0→A0, VCC→5V, GND</td><td>Trimer prag</td></tr>
+        <tr><td>KY-029</td><td>Yin Yi 2-boje LED 3mm</td><td><span class="sig-digital">PWM</span></td><td>R→11, G→10, GND</td><td>Kao KY-011, 3mm</td></tr>
+        <tr><td>KY-031</td><td>Knock Senzor</td><td><span class="sig-digital">DIGITAL</span></td><td>Signal→Pin10, VCC→5V, GND</td><td>Piezo, direct hit</td></tr>
+        <tr><td>KY-032</td><td>Obstacle Avoidance IR</td><td><span class="sig-digital">DIGITAL</span></td><td>OUT→Pin3, EN→jumper, VCC→5V, GND</td><td>0–40cm, 38kHz</td></tr>
+        <tr><td>KY-033</td><td>Hunt Line Follower</td><td><span class="sig-digital">DIGITAL</span></td><td>OUT→Pin3, VCC→5V, GND</td><td>Crna=HIGH</td></tr>
+        <tr><td>KY-034</td><td>7-Colour Flash LED</td><td><span class="sig-digital">DIGITAL</span></td><td>S→Pin13, GND</td><td>Auto boje, 3 pina</td></tr>
+        <tr><td>KY-035</td><td>Bihor Magnetni (Analogni)</td><td><span class="sig-analog">ANALOG</span></td><td>S→A5, VCC→5V, GND</td><td>Bez komparatora</td></tr>
+        <tr><td>KY-036</td><td>Metal Touch Senzor</td><td><span class="sig-analog">ANALOG</span></td><td>A→A0, D→Pin3, VCC→5V, GND</td><td>NPN baza open</td></tr>
+        <tr><td>KY-037</td><td>Mikrofon (Microphone)</td><td><span class="sig-analog">ANALOG</span></td><td>A0→A0, D0→Pin, VCC→5V, GND</td><td>Trimer prag</td></tr>
+        <tr><td>KY-038</td><td>Zvučni Senzor (Sound)</td><td><span class="sig-analog">ANALOG</span></td><td>A0→A0, D0→Pin3, VCC→5V, GND</td><td>Pojačan, razl. od 037</td></tr>
+        <tr><td>KY-039</td><td>Heartbeat Senzor</td><td><span class="sig-analog">ANALOG</span></td><td>S→A0, VCC→5V, GND</td><td>Prst između IR+FD</td></tr>
+        <tr><td>KY-040</td><td>Rotacioni Enkoder</td><td><span class="sig-digital">DIGITAL</span></td><td>CLK→Pin2, DT→Pin3, SW→Pin4</td><td>20 imp/obrtaj</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════ SENSOR SECTIONS ═══════ -->
+
+<!-- KY-001 -->
+<div class="section" id="section-ky001">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-001</span></div>
+  <div class="section-header">
+    <h2>Temperaturni Senzor DS18B20</h2>
+    <span class="ky-label">KY-001</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul sadrži digitalni termometar <strong>Dallas DS18B20</strong> sa 1-Wire protokolom, 4.7kΩ otpornik za pull-up i LED indikator napajanja.<br><br>Senzor može meriti temperaturu od <strong>−55°C do +125°C</strong> sa tačnošću ±0.5°C. Zahvaljujući 1-Wire protokolu, više DS18B20 senzora može biti na istom pinu, jer svaki ima jedinstven serijski broj.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Sensor Signal</td><td class="conn-sig">Pin 4</td></tr>
+        <tr><td>Sensor +V (VCC)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>Sensor − (GND)</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Primene</div>
+      <div class="app-list">
+        <div class="app-item">Termostatska kontrola</div>
+        <div class="app-item">Industrijski sistemi merenja</div>
+        <div class="app-item">Digitalni termometri</div>
+        <div class="app-item">Termalno osjetljivi sistemi</div>
+        <div class="app-item">Potrošački elektronski uređaji</div>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Tehničke Specifikacije</div>
+      <table class="conn-table">
+        <tr><td>IC senzor</td><td>Dallas DS18B20</td></tr>
+        <tr><td>Opseg temp.</td><td>−55°C do +125°C</td></tr>
+        <tr><td>Tačnost</td><td>±0.5°C</td></tr>
+        <tr><td>Protokol</td><td>1-Wire (OneWire)</td></tr>
+        <tr><td>Pull-up</td><td>4.7kΩ</td></tr>
+        <tr><td>Napon</td><td>3.0V – 5.5V</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · Potrebne lib: OneWire, DallasTemperature</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="pp">#include</span> <span class="str">&lt;OneWire.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;DallasTemperature.h&gt;</span>
+
+<span class="pp">#define</span> ONE_WIRE_BUS <span class="num">4</span>   <span class="cmt">// Signal pin</span>
+
+<span class="tp">OneWire</span> oneWire(ONE_WIRE_BUS);
+<span class="tp">DallasTemperature</span> sensors(&oneWire);
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"DS18B20 Temperatura Demo"</span>);
+  sensors.<span class="fn">begin</span>();
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  sensors.<span class="fn">requestTemperatures</span>();   <span class="cmt">// Zatraži merenje od svih senzora</span>
+  
+  <span class="tp">float</span> tempC = sensors.<span class="fn">getTempCByIndex</span>(<span class="num">0</span>);  <span class="cmt">// Senzor #0</span>
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Temperatura: "</span>);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(tempC);
+  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">" °C"</span>);
+  
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <div></div>
+    <button class="nav-arrow-btn" onclick="showSensor('ky002')">KY-002 Vibracioni <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-002 -->
+<div class="section" id="section-ky002">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-002</span></div>
+  <div class="section-header">
+    <h2>Vibracioni Senzor SW-18010P</h2>
+    <span class="ky-label">KY-002</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul koristi vibracioni senzor <strong>SW-18010P</strong> — mehanički prekidač koji reaguje na vibracije i potrese zatvaranjem kontakta.<br><br>U normalnom stanju prekidač je <strong>otvoren</strong> (HIGH signal). Kada se detektuje odgovarajuća vibracija, kratko se zatvori (LOW), a zatim automatski resetuje. Senzor je stalno u stanju čekanja narednog signala.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED Anoda (+)</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>LED Katoda (−)</td><td class="conn-gnd">GND</td></tr>
+        <tr><td>Sensor Signal</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>Sensor +V</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>Sensor −</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led   = <span class="num">13</span>;    <span class="cmt">// LED pin</span>
+<span class="tp">int</span> shock = <span class="num">10</span>;   <span class="cmt">// KY-002 signal pin</span>
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,   <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(shock, <span class="kw">INPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  val = <span class="fn">digitalRead</span>(shock);
+  
+  <span class="kw">if</span> (val == <span class="kw">HIGH</span>) {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);   <span class="cmt">// Bez vibracije — LED ugašena</span>
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);  <span class="cmt">// Vibracija detektovana — LED upali</span>
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky001')"><span>‹</span> KY-001 Temperatura</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky003')">KY-003 Hall Mag. <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-003 -->
+<div class="section" id="section-ky003">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-003</span></div>
+  <div class="section-header">
+    <h2>Hall Magnetni Senzor</h2>
+    <span class="ky-label">KY-003</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Sadrži Hall-efekat senzor <strong>A3141</strong>, LED i otpornik 6.8kΩ.<br><br>Bez magnetnog polja: izlaz = <strong>HIGH</strong>, LED ugašena.<br>Sa magnetnim poljem: izlaz = <strong>LOW</strong>, LED se pali.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED +</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>LED −</td><td class="conn-gnd">GND</td></tr>
+        <tr><td>Sensor Signal</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>Sensor +V</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>Sensor −</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led       = <span class="num">13</span>;
+<span class="tp">int</span> hallPin   = <span class="num">10</span>;
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,     <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(hallPin, <span class="kw">INPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  val = <span class="fn">digitalRead</span>(hallPin);
+  <span class="kw">if</span> (val == <span class="kw">HIGH</span>) {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);  <span class="cmt">// Magnetno polje detektovano</span>
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky002')"><span>‹</span> KY-002</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky004')">KY-004 Taster <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-004 -->
+<div class="section" id="section-ky004">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-004</span></div>
+  <div class="section-header">
+    <h2>Taster Modul (Key Switch)</h2>
+    <span class="ky-label">KY-004</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Momentalni taster (F-KV1713) sa oprugom za vraćanje. U normalnom stanju: <strong>HIGH</strong>. Pritisnuto: <strong>LOW</strong>. Sila pritiska 180–230g. Maksimalan broj pritisaka: 100.000.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED +</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>LED −</td><td class="conn-gnd">GND</td></tr>
+        <tr><td>Sensor Signal</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>Sensor +V</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>Sensor −</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led       = <span class="num">13</span>;
+<span class="tp">int</span> buttonPin = <span class="num">10</span>;
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,       <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(buttonPin, <span class="kw">INPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  val = <span class="fn">digitalRead</span>(buttonPin);
+  <span class="kw">if</span> (val == <span class="kw">HIGH</span>) {          <span class="cmt">// Taster pritisnut → LOW logika</span>
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky003')"><span>‹</span> KY-003</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky005')">KY-005 IR TX <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-005 -->
+<div class="section" id="section-ky005">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-005</span></div>
+  <div class="section-header">
+    <h2>IR Emisioni Senzor (Predajnik)</h2>
+    <span class="ky-label">KY-005</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">IR predajnik (LED dioda) prečnika <strong>5mm</strong>. Pretvara električni signal u infracrveno svetlo frekvencije <strong>38kHz</strong>. Vizuelno sličan normalnoj LED, ali izrađen od drugačijeg poluprovodnog materijala.<br><br>Koristi se u kombinaciji sa prijemnikom <strong>KY-022</strong> za daljinsko upravljanje. Zahteva biblioteku IRremote.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Signal</td><td class="conn-sig">Pin 3 (UNO) / Pin 9 (MEGA)</td></tr>
+        <tr><td>GND + otpornik</td><td class="conn-gnd">GND*</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Slanje Sony TV koda)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · Lib: IRremote</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="pp">#include</span> <span class="str">&lt;IRremote.h&gt;</span>
+
+<span class="tp">IRsend</span> irsend;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i < <span class="num">50</span>; i++) {
+    irsend.<span class="fn">sendSony</span>(<span class="num">0xa90</span>, <span class="num">12</span>);  <span class="cmt">// Sony TV power kod</span>
+    <span class="fn">delay</span>(<span class="num">40</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">5000</span>);  <span class="cmt">// Pauza 5 sekundi</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky004')"><span>‹</span> KY-004</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky006')">KY-006 Buzzer <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-006 -->
+<div class="section" id="section-ky006">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-006</span></div>
+  <div class="section-header">
+    <h2>Mali Pasivni Buzzer</h2>
+    <span class="ky-label">KY-006</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Pasivni piezo buzzer <strong>ne može sam generisati zvuk</strong> — potreban je PWM signal iz Arduina. Frekvencija zvuka zavisi od frekvencije ulaznog signala.<br><br>Opseg: <strong>1.5 – 2.5 kHz</strong>. Promena trajanja delay() direktno utiče na visinu tona.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Sensor Signal</td><td class="conn-sig">Pin 8</td></tr>
+        <tr><td>Sensor −</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Dve različite melodije)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> buzzer = <span class="num">8</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(buzzer, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="cmt">// Ton 1 — kratak delay → visoka frekvencija</span>
+  <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i < <span class="num">80</span>; i++) {
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">HIGH</span>);
+    <span class="fn">delay</span>(<span class="num">1</span>);
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">LOW</span>);
+    <span class="fn">delay</span>(<span class="num">1</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">50</span>);
+  
+  <span class="cmt">// Ton 2 — duži delay → niža frekvencija</span>
+  <span class="kw">for</span> (<span class="tp">int</span> j = <span class="num">0</span>; j < <span class="num">100</span>; j++) {
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">HIGH</span>);
+    <span class="fn">delay</span>(<span class="num">2</span>);
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">LOW</span>);
+    <span class="fn">delay</span>(<span class="num">2</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky005')"><span>‹</span> KY-005</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky008')">KY-008 Laser <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-008 -->
+<div class="section" id="section-ky008">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-008</span></div>
+  <div class="section-header">
+    <h2>Laser Senzor Modul</h2>
+    <span class="ky-label">KY-008</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Crveni laser diodni predajnik talasne dužine <strong>650nm</strong>. Može se koristiti za detektovanje objekata u kombinaciji sa fotootpornikom ili KY-018.<br><br><strong style="color:var(--red)">⚠ UPOZORENJE: Nikad ne usmeravati laser ka očima!</strong> Laser svetlost može putovati na velike udaljenosti pravolinijski, ali se rasipa pri prolasku kroz sočiva.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Signal</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Bljeskanje lasera)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> laserPin = <span class="num">13</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(laserPin, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(laserPin, <span class="kw">HIGH</span>);  <span class="cmt">// Upali laser</span>
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+  <span class="fn">digitalWrite</span>(laserPin, <span class="kw">LOW</span>);   <span class="cmt">// Ugasi laser</span>
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky006')"><span>‹</span> KY-006</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky009')">KY-009 RGB <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-009 -->
+<div class="section" id="section-ky009">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-009</span></div>
+  <div class="section-header">
+    <h2>RGB LED SMD Modul</h2>
+    <span class="ky-label">KY-009</span>
+    <span class="sig-digital" style="margin-left:auto">PWM</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">SMD LED čip sa tri LED diode: <strong>Crvena (R), Zelena (G), Plava (B)</strong>. Svaka se kontroliše nezavisno putem PWM-a (analogWrite) što omogućava mešanje boja i dobijanje bilo koje nijanse.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED Crvena (R)</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>LED Zelena (G)</td><td class="conn-sig">Pin 11</td></tr>
+        <tr><td>LED Plava (B)</td><td class="conn-sig">Pin 12</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Prelaz boja)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · analogWrite(0–255)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> redPin   = <span class="num">10</span>;
+<span class="tp">int</span> greenPin = <span class="num">11</span>;
+<span class="tp">int</span> bluePin  = <span class="num">12</span>;
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(redPin,   <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(greenPin, <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(bluePin,  <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (val = <span class="num">255</span>; val > <span class="num">0</span>; val--) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(bluePin,  <span class="num">255</span> - val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">128</span> - val);
+    <span class="fn">delay</span>(<span class="num">1</span>);
+  }
+  <span class="kw">for</span> (val = <span class="num">0</span>; val < <span class="num">255</span>; val++) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(bluePin,  <span class="num">255</span> - val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">128</span> - val);
+    <span class="fn">delay</span>(<span class="num">1</span>);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky008')"><span>‹</span> KY-008</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky010')">KY-010 Optički <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-010 -->
+<div class="section" id="section-ky010">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-010</span></div>
+  <div class="section-header">
+    <h2>Optički Prekidač (Photo Interrupter)</h2>
+    <span class="ky-label">KY-010</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Foto-interrupter integriše IR emiter i fototranzistor u U-obliku. Kada objekat prođe kroz procep, prekida IR zrak što menja signal iz LOW na HIGH.<br><br>Veoma brz senzor, idealan za <strong>brojanje, merenje brzine</strong> i detekciju prolaska objekata.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED +</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>LED −</td><td class="conn-gnd">GND</td></tr>
+        <tr><td>Sensor Signal</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>Sensor +V</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>Sensor −</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led       = <span class="num">13</span>;
+<span class="tp">int</span> sensorPin = <span class="num">3</span>;   <span class="cmt">// foto-interrupter signal pin</span>
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,       <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(sensorPin, <span class="kw">INPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  val = <span class="fn">digitalRead</span>(sensorPin);
+  <span class="kw">if</span> (val == <span class="kw">HIGH</span>) {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);  <span class="cmt">// Zrak prekinut — objekat detektovan</span>
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky009')"><span>‹</span> KY-009</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky011')">KY-011 2-boje LED <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-011 -->
+<div class="section" id="section-ky011">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-011</span></div>
+  <div class="section-header">
+    <h2>Dvobojna LED (2-Colour)</h2>
+    <span class="ky-label">KY-011</span>
+    <span class="sig-digital" style="margin-left:auto">PWM</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis</div>
+      <div class="info-text">Jedna LED sa crvenom i zelenom diodom. Mešanjem obe postiže se <strong>žuta boja</strong>. PWM kontrola omogućuje gradijent između boja.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci</div>
+      <table class="conn-table">
+        <tr><td>LED Zelena</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>LED Crvena</td><td class="conn-sig">Pin 11</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Prelaz crvena→zelena)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> redPin   = <span class="num">11</span>;
+<span class="tp">int</span> greenPin = <span class="num">10</span>;
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(redPin,   <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(greenPin, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (val = <span class="num">255</span>; val > <span class="num">0</span>; val--) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">255</span> - val);
+    <span class="fn">delay</span>(<span class="num">15</span>);
+  }
+  <span class="kw">for</span> (val = <span class="num">0</span>; val < <span class="num">255</span>; val++) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">255</span> - val);
+    <span class="fn">delay</span>(<span class="num">15</span>);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky010')"><span>‹</span> KY-010</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky012')">KY-012 Aktivni Buzzer <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-012 -->
+<div class="section" id="section-ky012">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-012</span></div>
+  <div class="section-header">
+    <h2>Aktivni Buzzer</h2>
+    <span class="ky-label">KY-012</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis</div>
+      <div class="info-text">Aktivni buzzer <strong>sam generiše ton od 2.5kHz ±300Hz</strong> čim dobije napajanje. Ne treba PWM signal. Samo HIGH/LOW za uključivanje/isključivanje.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci</div>
+      <table class="conn-table">
+        <tr><td>Signal</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>N.C.</td><td>—</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> buzzerPin = <span class="num">13</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(buzzerPin, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(buzzerPin, <span class="kw">HIGH</span>);  <span class="cmt">// Uključi buzzer</span>
+  <span class="fn">delay</span>(<span class="num">500</span>);
+  <span class="fn">digitalWrite</span>(buzzerPin, <span class="kw">LOW</span>);   <span class="cmt">// Isključi buzzer</span>
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky011')"><span>‹</span> KY-011</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky013')">KY-013 NTC <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-013 -->
+<div class="section" id="section-ky013">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-013</span></div>
+  <div class="section-header">
+    <h2>Temperaturni Senzor NTC</h2>
+    <span class="ky-label">KY-013</span>
+    <span class="sig-analog" style="margin-left:auto">ANALOG</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis</div>
+      <div class="info-text">NTC termistor — otpor se smanjuje sa porastom temperature. Opseg <strong>−55°C do +125°C</strong>, tačnost ±0.5°C. Konverzija iz analognih vrednosti u temperaturu koristi <strong>Steinhart-Hart jednačinu</strong>.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci</div>
+      <table class="conn-table">
+        <tr><td>Signal</td><td class="conn-sig">A0 (analogni)</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Steinhart-Hart konverzija)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span>   thermistorPin = <span class="kw">A0</span>;
+<span class="tp">int</span>   Vo;
+<span class="tp">float</span> R1   = <span class="num">10000</span>;    <span class="cmt">// R1 vrednost na modulu</span>
+<span class="tp">float</span> logR2, R2, T;
+<span class="tp">float</span> c1 = <span class="num">0.001129148</span>;   <span class="cmt">// Steinhart-Hart koeficijenti</span>
+<span class="tp">float</span> c2 = <span class="num">0.000234125</span>;
+<span class="tp">float</span> c3 = <span class="num">0.0000000876741</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  Vo    = <span class="fn">analogRead</span>(thermistorPin);
+  R2    = R1 * (<span class="num">1023.0</span> / (<span class="tp">float</span>)Vo - <span class="num">1.0</span>);
+  logR2 = <span class="fn">log</span>(R2);
+  T     = (<span class="num">1.0</span> / (c1 + c2*logR2 + c3*logR2*logR2*logR2));
+  T     = T - <span class="num">273.15</span>;   <span class="cmt">// Kelvin → Celsius</span>
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Temperatura: "</span>);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(T);
+  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">" °C"</span>);
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky012')"><span>‹</span> KY-012</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky015')">KY-015 DHT11 <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-015 -->
+<div class="section" id="section-ky015">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-015</span></div>
+  <div class="section-header">
+    <h2>Temperatura i Vlažnost DHT11</h2>
+    <span class="ky-label">KY-015</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis</div>
+      <div class="info-text">DHT11 kombinuje termistor i kapacitivni vlažnostni senzor. Interni ADC šalje digitalnu vrednost 1-Wire protokolom.<br><br>Temperatura: <strong>0–50°C ±2°C</strong>. Vlažnost: <strong>20–90% ±5%</strong>. Kabl može biti dugačak do <strong>20 metara</strong>.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci</div>
+      <table class="conn-table">
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>Signal</td><td class="conn-sig">Pin 2 (preporučeno)</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · Lib: DHT sensor library</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="pp">#include</span> <span class="str">&lt;DHT.h&gt;</span>
+
+<span class="pp">#define</span> DHTPIN  <span class="num">2</span>
+<span class="pp">#define</span> DHTTYPE <span class="tp">DHT11</span>
+
+<span class="tp">DHT</span> dht(DHTPIN, DHTTYPE);
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  dht.<span class="fn">begin</span>();
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="fn">delay</span>(<span class="num">2000</span>);  <span class="cmt">// DHT11 zahteva minimum 2s između merenja</span>
+  
+  <span class="tp">float</span> h = dht.<span class="fn">readHumidity</span>();
+  <span class="tp">float</span> t = dht.<span class="fn">readTemperature</span>();
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Vlažnost: "</span>);  <span class="fn">Serial</span>.<span class="fn">print</span>(h);  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"%"</span>);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Temperatura: "</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(t);  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">" °C"</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky013')"><span>‹</span> KY-013</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky018')">KY-018 LDR <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-018 -->
+<div class="section" id="section-ky018">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-018</span></div>
+  <div class="section-header">
+    <h2>Fotootpornik (LDR)</h2>
+    <span class="ky-label">KY-018</span>
+    <span class="sig-analog" style="margin-left:auto">ANALOG</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis</div>
+      <div class="info-text">Light Dependent Resistor (LDR / fotootpornik) — otpor se smanjuje proporcionalno intenzitetu svetlosti. Na analognom pinu: <strong>0 = svetlo</strong>, <strong>1023 = potpuni mrak</strong>.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci</div>
+      <table class="conn-table">
+        <tr><td>Signal</td><td class="conn-sig">A0</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> ldrPin = <span class="kw">A0</span>;
+<span class="tp">int</span> ldrVal;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  ldrVal = <span class="fn">analogRead</span>(ldrPin);  <span class="cmt">// 0 (svetlo) → 1023 (mrak)</span>
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Osvetljenost: "</span>);
+  <span class="fn">Serial</span>.<span class="fn">println</span>(ldrVal);
+  
+  <span class="kw">if</span> (ldrVal > <span class="num">700</span>) {
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"→ Tamno je!"</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">200</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky015')"><span>‹</span> KY-015</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky019')">KY-019 Relej <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-019 -->
+<div class="section" id="section-ky019">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-019</span></div>
+  <div class="section-header">
+    <h2>5V Relej Modul</h2>
+    <span class="ky-label">KY-019</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis</div>
+      <div class="info-text">Elektromehanički relej kojim Arduino kontroliše uređaje koji rade na <strong>230V AC ili DC naponu</strong>. Ima tri AC kontakta: <strong>NC</strong> (normalno zatvoren), <strong>NO</strong> (normalno otvoren), <strong>COM</strong> (zajednički).</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci</div>
+      <table class="conn-table">
+        <tr><td>Signal (IN)</td><td class="conn-sig">Digitalni pin</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="pp">#define</span> RELAY_PIN <span class="num">8</span>
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(RELAY_PIN, <span class="kw">OUTPUT</span>);
+  <span class="fn">digitalWrite</span>(RELAY_PIN, <span class="kw">HIGH</span>);  <span class="cmt">// Relej isključen na start</span>
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(RELAY_PIN, <span class="kw">LOW</span>);   <span class="cmt">// Uključi relej (uređaj radi)</span>
+  <span class="fn">delay</span>(<span class="num">5000</span>);
+  <span class="fn">digitalWrite</span>(RELAY_PIN, <span class="kw">HIGH</span>);  <span class="cmt">// Isključi relej</span>
+  <span class="fn">delay</span>(<span class="num">5000</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky018')"><span>‹</span> KY-018</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky020')">KY-020 Tilt <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-020 -->
+<div class="section" id="section-ky020">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-020</span></div>
+  <div class="section-header">
+    <h2>Tilt Switch Modul (Nagib)</h2>
+    <span class="ky-label">KY-020</span>
+    <span class="sig-digital" style="margin-left:auto">DIGITAL</span>
+  </div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis</div>
+      <div class="info-text">Senzor nagiba sa <strong>živinom kuglicom</strong> unutar cilindra. Kada se nagne, kuglica klizi i zatvara kontakt. Detektuje apsolutni nagib, ne dinamičko ubrzanje.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci</div>
+      <table class="conn-table">
+        <tr><td>LED +</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>LED −</td><td class="conn-gnd">GND</td></tr>
+        <tr><td>Signal</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led     = <span class="num">13</span>;
+<span class="tp">int</span> tiltPin = <span class="num">10</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,     <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(tiltPin, <span class="kw">INPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> val = <span class="fn">digitalRead</span>(tiltPin);
+  <span class="fn">digitalWrite</span>(led, val);
+  
+  <span class="fn">Serial</span>.<span class="fn">println</span>(val == <span class="kw">HIGH</span> ? <span class="str">"Uspravno"</span> : <span class="str">"Nagnuto!"</span>);
+  <span class="fn">delay</span>(<span class="num">200</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky019')"><span>‹</span> KY-019</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky021')">KY-021 Reed <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-021 -->
+<div class="section" id="section-ky021">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-021</span></div>
+  <div class="section-header"><h2>Mini Reed Magnetni Modul</h2><span class="ky-label">KY-021</span></div>
+  <div class="sensor-grid">
+    <div class="info-block"><div class="block-title">Opis</div><div class="info-text">Reed prekidač — dve feromagnetne trake se dodiruju u prisustvu magnetnog polja. Kontakt se zatvara kada se magnet priblizi senzoru.</div></div>
+    <div class="info-block"><div class="block-title">Priključci</div><table class="conn-table"><tr><td>Signal</td><td class="conn-sig">Pin 10</td></tr><tr><td>VCC</td><td class="conn-vcc">5V</td></tr><tr><td>GND</td><td class="conn-gnd">GND</td></tr></table></div>
+    <div class="info-block full-width"><div class="block-title">Primer Koda</div><div class="code-block"><div class="code-topbar"><div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="code-lang">Arduino C++</span><button class="copy-btn" onclick="copyCode(this)">Kopiraj</button></div>
+<pre><span class="tp">int</span> reedPin = <span class="num">10</span>;
+<span class="tp">int</span> led     = <span class="num">13</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,     <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(reedPin, <span class="kw">INPUT_PULLUP</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(reedPin) == <span class="kw">LOW</span>) {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);  <span class="cmt">// Magnet detektovan</span>
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);
+  }
+}</pre></div></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky020')"><span>‹</span> KY-020</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky022')">KY-022 IR RX <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-022 -->
+<div class="section" id="section-ky022">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-022</span></div>
+  <div class="section-header"><h2>IR Prijemnik Senzor</h2><span class="ky-label">KY-022</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block"><div class="block-title">Opis</div><div class="info-text">Infracrveni prijemnik (RX) koji prima signale frekvencije <strong>38kHz</strong>. Dekodira signale sa daljinskog upravljača. Koristi se zajedno sa KY-005 predajnikom.</div></div>
+    <div class="info-block"><div class="block-title">Priključci</div><table class="conn-table"><tr><td>Signal (OUT)</td><td class="conn-sig">Pin 11</td></tr><tr><td>VCC</td><td class="conn-vcc">5V</td></tr><tr><td>GND</td><td class="conn-gnd">GND</td></tr></table></div>
+    <div class="info-block full-width"><div class="block-title">Primer Koda (Dekodiranje)</div><div class="code-block"><div class="code-topbar"><div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="code-lang">Arduino C++ · Lib: IRremote</span><button class="copy-btn" onclick="copyCode(this)">Kopiraj</button></div>
+<pre><span class="pp">#include</span> <span class="str">&lt;IRremote.h&gt;</span>
+
+<span class="tp">int</span>      recvPin = <span class="num">11</span>;
+<span class="tp">IRrecv</span>   irrecv(recvPin);
+<span class="tp">decode_results</span> results;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  irrecv.<span class="fn">enableIRIn</span>();  <span class="cmt">// Pokreni IR prijemnik</span>
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span> (irrecv.<span class="fn">decode</span>(&results)) {
+    <span class="fn">Serial</span>.<span class="fn">println</span>(results.value, <span class="kw">HEX</span>);  <span class="cmt">// Ispiši HEX kod</span>
+    irrecv.<span class="fn">resume</span>();  <span class="cmt">// Čekaj naredni signal</span>
+  }
+}</pre></div></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky021')"><span>‹</span> KY-021</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky023')">KY-023 Joystick <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-023 -->
+<div class="section" id="section-ky023">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-023</span></div>
+  <div class="section-header"><h2>XY-Axis Joystick Modul</h2><span class="ky-label">KY-023</span><span class="sig-analog" style="margin-left:auto">ANALOG</span></div>
+  <div class="sensor-grid">
+    <div class="info-block"><div class="block-title">Opis</div><div class="info-text">Dvoosni analogni joystick + taster. X i Y osa vraćaju vrednosti <strong>0–1023</strong> (centar ≈ 512). Taster (SW) je digitalni ulaz.</div></div>
+    <div class="info-block"><div class="block-title">Priključci</div><table class="conn-table"><tr><td>VCC</td><td class="conn-vcc">5V</td></tr><tr><td>GND</td><td class="conn-gnd">GND</td></tr><tr><td>VRx (X-osa)</td><td class="conn-sig">A0</td></tr><tr><td>VRy (Y-osa)</td><td class="conn-sig">A1</td></tr><tr><td>SW (taster)</td><td class="conn-sig">Pin 2</td></tr></table></div>
+    <div class="info-block full-width"><div class="block-title">Primer Koda</div><div class="code-block"><div class="code-topbar"><div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="code-lang">Arduino C++</span><button class="copy-btn" onclick="copyCode(this)">Kopiraj</button></div>
+<pre><span class="tp">int</span> xPin = <span class="kw">A0</span>;
+<span class="tp">int</span> yPin = <span class="kw">A1</span>;
+<span class="tp">int</span> swPin = <span class="num">2</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(swPin, <span class="kw">INPUT_PULLUP</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> xVal = <span class="fn">analogRead</span>(xPin);   <span class="cmt">// 0–1023, centar≈512</span>
+  <span class="tp">int</span> yVal = <span class="fn">analogRead</span>(yPin);
+  <span class="tp">int</span> sw   = <span class="fn">digitalRead</span>(swPin); <span class="cmt">// LOW = pritisnut</span>
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"X="</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(xVal);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">" Y="</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(yVal);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">" SW="</span>); <span class="fn">Serial</span>.<span class="fn">println</span>(sw == <span class="kw">LOW</span> ? <span class="str">"PRITISNUTO"</span> : <span class="str">"otpušteno"</span>);
+  <span class="fn">delay</span>(<span class="num">200</span>);
+}</pre></div></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky022')"><span>‹</span> KY-022</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky024')">KY-024 Hall Linear <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-024 -->
+<div class="section" id="section-ky024">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-024</span></div>
+  <div class="section-header"><h2>Linearni Hall Magnetni Senzor</h2><span class="ky-label">KY-024</span><span class="sig-analog" style="margin-left:auto">ANALOG + DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul sa linearnim Hall senzorom, potenciometrom za osetljivost, komparatorom i LED indikatorima. Dva izlaza: <strong>A0</strong> (analogni — proporcionalna jačina polja, meri i polaritet) i <strong>D0</strong> (digitalni — HIGH/LOW prag).<br><br>LED1 = napajanje OK. LED2 se pali kada je magnetno polje iznad praga.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>D0 (Digitalni prag)</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>A0 (Analogni izlaz)</td><td class="conn-sig">A0</td></tr>
+        <tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Analogni + Digitalni izlaz)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led         = <span class="num">13</span>;
+<span class="tp">int</span> digitalPin  = <span class="num">3</span>;
+<span class="tp">int</span> analoguePin = <span class="kw">A0</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,        <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(digitalPin, <span class="kw">INPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> dVal = <span class="fn">digitalRead</span>(digitalPin);
+  <span class="tp">int</span> aVal = <span class="fn">analogRead</span>(analoguePin);  <span class="cmt">// 0–1023, ~512 = nema polja</span>
+  
+  <span class="fn">digitalWrite</span>(led, dVal == <span class="kw">HIGH</span> ? <span class="kw">HIGH</span> : <span class="kw">LOW</span>);
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Digital: "</span>);  <span class="fn">Serial</span>.<span class="fn">print</span>(dVal);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"  Analog: "</span>); <span class="fn">Serial</span>.<span class="fn">println</span>(aVal);
+  <span class="fn">delay</span>(<span class="num">200</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky023')"><span>‹</span> KY-023</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky025')">KY-025 Reed <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-025 -->
+<div class="section" id="section-ky025">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-025</span></div>
+  <div class="section-header"><h2>Reed Modul (Magnetni Prekidač)</h2><span class="ky-label">KY-025</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Reed switch modul sa trimer potenciometrom za podešavanje praga osetljivosti i komparatorom. Ima <strong>digitalni</strong> (D0) i <strong>analogni</strong> (A0) izlaz.<br><br>Dve feromagnetne trake u staklenoj kapsuli se spajaju u prisustvu magnetnog polja. Bez pokretnih delova = dugovečnost, tiha operacija.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>D0 (Digitalni)</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>A0 (Analogni)</td><td class="conn-sig">A0</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> reedDigital = <span class="num">3</span>;
+<span class="tp">int</span> reedAnalog  = <span class="kw">A0</span>;
+<span class="tp">int</span> led         = <span class="num">13</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led,         <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(reedDigital, <span class="kw">INPUT_PULLUP</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> dVal = <span class="fn">digitalRead</span>(reedDigital);
+  <span class="tp">int</span> aVal = <span class="fn">analogRead</span>(reedAnalog);
+  
+  <span class="kw">if</span> (dVal == <span class="kw">LOW</span>) {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Magnet detektovan!"</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);
+  }
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Analog vrednost: "</span>); <span class="fn">Serial</span>.<span class="fn">println</span>(aVal);
+  <span class="fn">delay</span>(<span class="num">200</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky024')"><span>‹</span> KY-024</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky026')">KY-026 Plamen <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-026 -->
+<div class="section" id="section-ky026">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-026</span></div>
+  <div class="section-header"><h2>Senzor Plamena</h2><span class="ky-label">KY-026</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block"><div class="block-title">Opis</div><div class="info-text">IR fotodioda osetljiva na talasne dužine <strong>760–1100nm</strong> (IC spektar plamena). Ima oba izlaza: digitalni (prag) i analogni (intenzitet). Koristi se u sistemima za detekciju požara.</div></div>
+    <div class="info-block"><div class="block-title">Priključci</div><table class="conn-table"><tr><td>D0 (Digitalni)</td><td class="conn-sig">Pin 2</td></tr><tr><td>A0 (Analogni)</td><td class="conn-sig">A0</td></tr><tr><td>VCC</td><td class="conn-vcc">5V</td></tr><tr><td>GND</td><td class="conn-gnd">GND</td></tr></table></div>
+    <div class="info-block full-width"><div class="block-title">Primer Koda</div><div class="code-block"><div class="code-topbar"><div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="code-lang">Arduino C++</span><button class="copy-btn" onclick="copyCode(this)">Kopiraj</button></div>
+<pre><span class="tp">int</span> flameDigital = <span class="num">2</span>;
+<span class="tp">int</span> flameAnalog  = <span class="kw">A0</span>;
+<span class="tp">int</span> buzzer       = <span class="num">8</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(flameDigital, <span class="kw">INPUT</span>);
+  <span class="fn">pinMode</span>(buzzer, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> dVal = <span class="fn">digitalRead</span>(flameDigital);
+  <span class="tp">int</span> aVal = <span class="fn">analogRead</span>(flameAnalog);
+  
+  <span class="kw">if</span> (dVal == <span class="kw">LOW</span>) {          <span class="cmt">// Plamen detektovan</span>
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">HIGH</span>);
+    <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"🔥 PLAMEN! Intenzitet: "</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(aVal);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">LOW</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Nema plamena"</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</pre></div></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky025')"><span>‹</span> KY-025</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky028')">KY-028 Temp NTC2 <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-028 -->
+<div class="section" id="section-ky028">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-028</span></div>
+  <div class="section-header"><h2>Temperaturni Senzor sa Pragom (NTC + Komparator)</h2><span class="ky-label">KY-028</span><span class="sig-digital" style="margin-left:auto">DIGITAL + ANALOG</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">NTC termistor kombinovan sa komparatorom (LM393) i trimer potenciometrom. Ima dva izlaza: <strong>D0</strong> (digitalni — HIGH/LOW kada temperatura pređe podešeni prag) i <strong>A0</strong> (analogni — kontinuirano merenje).<br><br>Trimerom se podešava temperaturni prag za digitalni alarm. LED indikatori: napajanje i prag prekoračen.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>D0 (Digitalni prag)</td><td class="conn-sig">Pin 2</td></tr>
+        <tr><td>A0 (Analogni)</td><td class="conn-sig">A0</td></tr>
+        <tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND (−)</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Alarm pri prekoračenju praga)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span>   digitalPin = <span class="num">2</span>;   <span class="cmt">// D0 — prag signal</span>
+<span class="tp">int</span>   analogPin  = <span class="kw">A0</span>;  <span class="cmt">// A0 — analogno merenje</span>
+<span class="tp">int</span>   buzzer     = <span class="num">8</span>;   <span class="cmt">// Opcioni alarm buzzer</span>
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(digitalPin, <span class="kw">INPUT</span>);
+  <span class="fn">pinMode</span>(buzzer,     <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span>   raw   = <span class="fn">analogRead</span>(analogPin);
+  <span class="tp">float</span> volt  = raw * (<span class="num">5.0</span> / <span class="num">1023.0</span>);
+  <span class="tp">int</span>   dVal  = <span class="fn">digitalRead</span>(digitalPin);
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Napon senzora: "</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(volt, <span class="num">3</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"V"</span>);
+  
+  <span class="kw">if</span> (dVal == <span class="kw">HIGH</span>) {
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"  ⚠ PRAG PREKORAČEN — temperatura visoka!"</span>);
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">HIGH</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"  OK"</span>);
+    <span class="fn">digitalWrite</span>(buzzer, <span class="kw">LOW</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky027')"><span>‹</span> KY-027</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky029')">KY-029 LED 3mm <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-031 -->
+<div class="section" id="section-ky031">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-031</span></div>
+  <div class="section-header"><h2>Knock Sensor (Udarac)</h2><span class="ky-label">KY-031</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block"><div class="block-title">Opis</div><div class="info-text">Piezoelektrični senzor koji generiše napon pri mehaničkom udarcu ili pritisku. Osetljiv na direktan udarac za razliku od KY-002 koji detektuje opšte vibracije.</div></div>
+    <div class="info-block"><div class="block-title">Priključci</div><table class="conn-table"><tr><td>Signal</td><td class="conn-sig">Pin 10</td></tr><tr><td>VCC</td><td class="conn-vcc">5V</td></tr><tr><td>GND</td><td class="conn-gnd">GND</td></tr></table></div>
+    <div class="info-block full-width"><div class="block-title">Primer Koda</div><div class="code-block"><div class="code-topbar"><div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="code-lang">Arduino C++</span><button class="copy-btn" onclick="copyCode(this)">Kopiraj</button></div>
+<pre><span class="tp">int</span> knockPin = <span class="num">10</span>;
+<span class="tp">int</span> ledPin   = <span class="num">13</span>;
+<span class="tp">int</span> threshold = <span class="num">500</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(ledPin, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> reading = <span class="fn">analogRead</span>(knockPin);
+  <span class="kw">if</span> (reading >= threshold) {
+    <span class="fn">digitalWrite</span>(ledPin, <span class="kw">HIGH</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Udarac detektovan!"</span>);
+    <span class="fn">delay</span>(<span class="num">500</span>);
+    <span class="fn">digitalWrite</span>(ledPin, <span class="kw">LOW</span>);
+  }
+}</pre></div></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky028')"><span>‹</span> KY-028</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky037')">KY-037 Mikrofon <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-037 -->
+<div class="section" id="section-ky037">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-037</span></div>
+  <div class="section-header"><h2>Mikrofonski Senzor</h2><span class="ky-label">KY-037</span><span class="sig-analog" style="margin-left:auto">ANALOG</span></div>
+  <div class="sensor-grid">
+    <div class="info-block"><div class="block-title">Opis</div><div class="info-text">Elektret mikrofon sa pojačivačkim stepenom. Detektuje zvuk i izlazi analogni signal proporcionalan jačini zvuka. Digitalni izlaz aktivira se kada zvuk premaši prag (podešava se trimerom).</div></div>
+    <div class="info-block"><div class="block-title">Priključci</div><table class="conn-table"><tr><td>A0 (Analogni)</td><td class="conn-sig">A0</td></tr><tr><td>D0 (Digitalni prag)</td><td class="conn-sig">Digitalni pin</td></tr><tr><td>VCC</td><td class="conn-vcc">5V</td></tr><tr><td>GND</td><td class="conn-gnd">GND</td></tr></table></div>
+    <div class="info-block full-width"><div class="block-title">Primer Koda</div><div class="code-block"><div class="code-topbar"><div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="code-lang">Arduino C++</span><button class="copy-btn" onclick="copyCode(this)">Kopiraj</button></div>
+<pre><span class="tp">int</span> micPin = <span class="kw">A0</span>;
+<span class="tp">int</span> led    = <span class="num">13</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(led, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> val = <span class="fn">analogRead</span>(micPin);  <span class="cmt">// 0–1023</span>
+  
+  <span class="kw">if</span> (val > <span class="num">600</span>) {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);  <span class="cmt">// Glasan zvuk</span>
+    <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"🔊 Zvuk: "</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(val);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">50</span>);
+}</pre></div></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky031')"><span>‹</span> KY-031</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky040')">KY-040 Enkoder <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-040 -->
+<div class="section" id="section-ky040">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-040</span></div>
+  <div class="section-header"><h2>Rotacioni Enkoder</h2><span class="ky-label">KY-040</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block"><div class="block-title">Opis</div><div class="info-text">Inkrementalni rotacioni enkoder sa <strong>20 impulsa po obrtu</strong> i ugrađenim tasterom. Generiše kvadraturne CLK/DT signale. Na osnovu redosleda impulsa određuje se smer okretanja.</div></div>
+    <div class="info-block"><div class="block-title">Priključci</div><table class="conn-table"><tr><td>CLK</td><td class="conn-sig">Pin 2</td></tr><tr><td>DT</td><td class="conn-sig">Pin 3</td></tr><tr><td>SW (taster)</td><td class="conn-sig">Pin 4</td></tr><tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr><tr><td>GND</td><td class="conn-gnd">GND</td></tr></table></div>
+    <div class="info-block full-width"><div class="block-title">Primer Koda (Brojač smer okretanja)</div><div class="code-block"><div class="code-topbar"><div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div><span class="code-lang">Arduino C++</span><button class="copy-btn" onclick="copyCode(this)">Kopiraj</button></div>
+<pre><span class="pp">#define</span> CLK_PIN <span class="num">2</span>
+<span class="pp">#define</span> DT_PIN  <span class="num">3</span>
+<span class="pp">#define</span> SW_PIN  <span class="num">4</span>
+
+<span class="tp">int</span> counter = <span class="num">0</span>;
+<span class="tp">int</span> currentStateCLK;
+<span class="tp">int</span> lastStateCLK;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(CLK_PIN, <span class="kw">INPUT</span>);
+  <span class="fn">pinMode</span>(DT_PIN,  <span class="kw">INPUT</span>);
+  <span class="fn">pinMode</span>(SW_PIN,  <span class="kw">INPUT_PULLUP</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  lastStateCLK = <span class="fn">digitalRead</span>(CLK_PIN);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  currentStateCLK = <span class="fn">digitalRead</span>(CLK_PIN);
+  
+  <span class="kw">if</span> (currentStateCLK != lastStateCLK && currentStateCLK == <span class="num">1</span>) {
+    <span class="kw">if</span> (<span class="fn">digitalRead</span>(DT_PIN) != currentStateCLK) {
+      counter++;      <span class="cmt">// Desno</span>
+    } <span class="kw">else</span> {
+      counter--;      <span class="cmt">// Levo</span>
+    }
+    <span class="fn">Serial</span>.<span class="fn">println</span>(counter);
+  }
+  lastStateCLK = currentStateCLK;
+  
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(SW_PIN) == <span class="kw">LOW</span>) {
+    counter = <span class="num">0</span>;     <span class="cmt">// Reset pritiskom</span>
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"RESET"</span>);
+    <span class="fn">delay</span>(<span class="num">300</span>);
+  }
+}</pre></div></div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky037')"><span>‹</span> KY-037</button>
+    <button class="nav-arrow-btn" onclick="showSection('home')">↩ Početna <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-027 -->
+<div class="section" id="section-ky027">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-027</span></div>
+  <div class="section-header"><h2>Magic Light Cup — Živin Prekidač + LED</h2><span class="ky-label">KY-027</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul sadrži <strong>živin nagibni prekidač</strong> i LED koji se kontroliše posebno iz Arduina. Modul ima 4 pina: GND, VCC, S (signal prekidača) i L (LED signal).<br><br>U normalnom stanju: izlaz senzora = HIGH. Kada živa spoji kontakte (nagib): izlaz = LOW. LED se može nezavisno kontrolisati da svetli jače ili slabije (PWM efekt sipanja "čaše svetlosti").</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED pin (L)</td><td class="conn-sig">Pin 9 (PWM)</td></tr>
+        <tr><td>Switch signal (S)</td><td class="conn-sig">Pin 8</td></tr>
+        <tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Efekt "sipanja svetlosti")</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · Dva para (A i B čaša)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> ledPinA    = <span class="num">9</span>;
+<span class="tp">int</span> switchPinA = <span class="num">8</span>;
+<span class="tp">int</span> ledPinB    = <span class="num">6</span>;
+<span class="tp">int</span> switchPinB = <span class="num">7</span>;
+<span class="tp">int</span> brightness = <span class="num">0</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(ledPinA,    <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(ledPinB,    <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(switchPinA, <span class="kw">INPUT</span>);
+  <span class="fn">pinMode</span>(switchPinB, <span class="kw">INPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="cmt">// Nagib jedne čaše → povećaj brightness</span>
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(switchPinA) == <span class="kw">HIGH</span> && brightness != <span class="num">255</span>)
+    brightness++;
+  <span class="cmt">// Nagib druge čaše → smanji brightness</span>
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(switchPinB) == <span class="kw">HIGH</span> && brightness != <span class="num">0</span>)
+    brightness--;
+  
+  <span class="fn">analogWrite</span>(ledPinA, brightness);         <span class="cmt">// A tamni</span>
+  <span class="fn">analogWrite</span>(ledPinB, <span class="num">255</span> - brightness);   <span class="cmt">// B svetli</span>
+  <span class="fn">delay</span>(<span class="num">20</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky026')"><span>‹</span> KY-026</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky028')">KY-028 Temp NTC <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-029 -->
+<div class="section" id="section-ky029">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-029</span></div>
+  <div class="section-header"><h2>Yin Yi 2-Colour LED 3mm</h2><span class="ky-label">KY-029</span><span class="sig-digital" style="margin-left:auto">PWM</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Identičan po funkcionalnosti KY-011, ali u <strong>3mm formatu</strong> umesto 5mm — kompaktniji za uske projekte. Crvena i zelena LED u jednoj kapsuli. Mešanjem obe postiže se žuta boja. Koristi 0Ω otpornik (jumper pozicija).</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED Zelena</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>LED Crvena</td><td class="conn-sig">Pin 11</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Prelaz boja sa pauzom)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> redPin   = <span class="num">11</span>;
+<span class="tp">int</span> greenPin = <span class="num">10</span>;
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(redPin,   <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(greenPin, <span class="kw">OUTPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="cmt">// Prelaz crvena → zelena</span>
+  <span class="kw">for</span> (val = <span class="num">255</span>; val > <span class="num">0</span>; val--) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">255</span> - val);
+    <span class="fn">delay</span>(<span class="num">10</span>);
+  }
+  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Zelena"</span>);
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+  
+  <span class="cmt">// Prelaz zelena → crvena</span>
+  <span class="kw">for</span> (val = <span class="num">0</span>; val < <span class="num">255</span>; val++) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">255</span> - val);
+    <span class="fn">delay</span>(<span class="num">10</span>);
+  }
+  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Crvena"</span>);
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky028')"><span>‹</span> KY-028</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky031')">KY-031 Knock <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-032 -->
+<div class="section" id="section-ky032">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-032</span></div>
+  <div class="section-header"><h2>Sensor za Izbegavanje Prepreka</h2><span class="ky-label">KY-032</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul kombinuje <strong>IR predajnik i prijemnik</strong> na jednoj ploči, plus komparator, potenciometar, 5 otpornika, 2 kondenzatora i 2 LED diode.<br><br>Predajnik emituje IR signal <strong>38kHz</strong>. Ako prepreka odbije signal do prijemnika: izlaz = LOW, LED pali. Domet se podešava trimerom: <strong>0–40 cm</strong>. U normalnom stanju (bez prepreke): izlaz = HIGH.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>EN (Enable, opciono)</td><td>Jumper ili Pin 2</td></tr>
+        <tr><td>Signal (OUT)</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · EN pin zatvoren jumperom (aktiviran)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> ledPin      = <span class="num">13</span>;
+<span class="tp">int</span> detectorPin = <span class="num">3</span>;   <span class="cmt">// signal senzora</span>
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(ledPin,      <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(detectorPin, <span class="kw">INPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  val = <span class="fn">digitalRead</span>(detectorPin);
+  
+  <span class="kw">if</span> (val == <span class="kw">LOW</span>) {           <span class="cmt">// LOW = prepreka detektovana</span>
+    <span class="fn">digitalWrite</span>(ledPin, <span class="kw">HIGH</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"⚠ Prepreka detektovana!"</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(ledPin, <span class="kw">LOW</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Put slobodan"</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky031')"><span>‹</span> KY-031</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky033')">KY-033 Hunt <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-033 -->
+<div class="section" id="section-ky033">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-033</span></div>
+  <div class="section-header"><h2>Hunt Sensor — Praćenje Linije</h2><span class="ky-label">KY-033</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Senzor za praćenje linije (line follower). Detektuje belu ili crnu površinu ispod senzora koristeći IR emiter i fototranzistor.<br><br>Crna površina <strong>apsorbuje</strong> IR svetlost → izlaz HIGH (senzor iznad linije). Bela površina <strong>reflektuje</strong> → izlaz LOW. LED na modulu se pali kada senzor nije na crti. Osetljivost se podešava trimerom.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Signal (OUT)</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>VCC</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Detektovanje linije)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> sensorPin = <span class="num">3</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(sensorPin, <span class="kw">INPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">bool</span> val = <span class="fn">digitalRead</span>(sensorPin);
+  
+  <span class="kw">if</span> (val == <span class="kw">HIGH</span>) {
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Linija detektovana (crna površina)"</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Van linije (bela površina)"</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky032')"><span>‹</span> KY-032</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky034')">KY-034 Flash LED <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-034 -->
+<div class="section" id="section-ky034">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-034</span></div>
+  <div class="section-header"><h2>7-Colour Automatski Flash LED</h2><span class="ky-label">KY-034</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">LED dioda sa <strong>ugrađenim kontrolerom</strong> koji automatski menja 7 boja bez intervencije Arduina. Sekvenca boja je fiksna od fabrike — ne može se menjati.<br><br>Arduino se koristi samo kao <strong>prekidač</strong> (HIGH = upali, LOW = ugasi). Modul ima otpornik za zaštitu struje.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Signal (S)</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>N.C.</td><td>—</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · Sekvenca boja je automatska</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led = <span class="num">13</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);  <span class="cmt">// Uključi LED (automatski menja 7 boja)</span>
+  <span class="fn">delay</span>(<span class="num">4000</span>);
+  <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);   <span class="cmt">// Isključi LED</span>
+  <span class="fn">delay</span>(<span class="num">2000</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky033')"><span>‹</span> KY-033</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky035')">KY-035 Bihor Mag. <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-035 -->
+<div class="section" id="section-ky035">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-035</span></div>
+  <div class="section-header"><h2>Bihor Analogni Magnetni Senzor</h2><span class="ky-label">KY-035</span><span class="sig-analog" style="margin-left:auto">ANALOG</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Jednostavni analogni Hall senzor bez komparatora — samo senzor na modulu bez LED indikatora. Izlaz je <strong>analogni napon</strong> proporcionalan jačini magnetnog polja.<br><br>Kod preračunava analognu vrednost (0–1023) u napon i otpor, što se može iskoristiti za merenje jačine magneta ili udaljenosti magneta od senzora.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Signal (S)</td><td class="conn-sig">A5</td></tr>
+        <tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND (−)</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Merenje napona i otpora)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span>   sensorPin = <span class="kw">A5</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span>   rawValue  = <span class="fn">analogRead</span>(sensorPin);
+  <span class="tp">float</span> voltage   = rawValue * (<span class="num">5.0</span> / <span class="num">1023.0</span>) * <span class="num">1000</span>;   <span class="cmt">// u mV</span>
+  <span class="tp">float</span> resitance = <span class="num">10000</span> * (voltage / (<span class="num">5000.0</span> - voltage));
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Napon: "</span>);    <span class="fn">Serial</span>.<span class="fn">print</span>(voltage);    <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">" mV"</span>);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"  Otpor: "</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(resitance); <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">" Ohm"</span>);
+  <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"----------------------------"</span>);
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky034')"><span>‹</span> KY-034</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky036')">KY-036 Metal Touch <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-036 -->
+<div class="section" id="section-ky036">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-036</span></div>
+  <div class="section-header"><h2>Metal Touch Senzor</h2><span class="ky-label">KY-036</span><span class="sig-digital" style="margin-left:auto">ANALOG + DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Senzor koji detektuje dodir metalnog dela. Koristi NPN tranzistor čija baza nije priključena — prst ili provodnik na senzorskoj tački zatvara kolo putem kapacitivnog efekta.<br><br>4 pina: GND, VCC, <strong>A</strong> (analogni izlaz) i <strong>D</strong> (digitalni — visoki kada se dotakne). LED1 = napajanje, LED2 = dodir. Potenciometrom se podešava osetljivost.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Analogni (A)</td><td class="conn-sig">A0</td></tr>
+        <tr><td>Digitalni (D)</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> analogPin  = <span class="kw">A0</span>;
+<span class="tp">int</span> digitalPin = <span class="num">3</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(analogPin,  <span class="kw">INPUT</span>);
+  <span class="fn">pinMode</span>(digitalPin, <span class="kw">INPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">float</span> aVoltage = <span class="fn">analogRead</span>(analogPin) * (<span class="num">5.0</span> / <span class="num">1023.0</span>);
+  <span class="tp">int</span>   dValue   = <span class="fn">digitalRead</span>(digitalPin);
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Analog napon: "</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(aVoltage, <span class="num">3</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"V  |  "</span>);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Dodir: "</span>); <span class="fn">Serial</span>.<span class="fn">println</span>(dValue == <span class="kw">HIGH</span> ? <span class="str">"DA ✓"</span> : <span class="str">"ne"</span>);
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky035')"><span>‹</span> KY-035</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky037')">KY-037 Mikrofon <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-038 -->
+<div class="section" id="section-ky038">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-038</span></div>
+  <div class="section-header"><h2>Mikrofonski Zvučni Senzor (Sound)</h2><span class="ky-label">KY-038</span><span class="sig-analog" style="margin-left:auto">ANALOG + DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Slično KY-037, ali sa <strong>pojačanijim pojačivačkim stepenom</strong> — osetljiviji na buku. Mikrofon + operativni pojačivač + 6 otpornika + 2 kondenzatora + 2 LED.<br><br>U normalnom stanju: digitalni izlaz = HIGH. Kada nivo zvuka pređe prag (podešava se trimerom): izlaz = LOW. Analogni izlaz daje kontinuiranu vrednost napona (0–5V).</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Digitalni (D0)</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>Analogni (A0)</td><td class="conn-sig">A0</td></tr>
+        <tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Analogni napon + Digitalni prag)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> analogPin  = <span class="kw">A0</span>;
+<span class="tp">int</span> digitalPin = <span class="num">3</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(analogPin,  <span class="kw">INPUT</span>);
+  <span class="fn">pinMode</span>(digitalPin, <span class="kw">INPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">float</span> analogue = <span class="fn">analogRead</span>(analogPin) * (<span class="num">5.0</span> / <span class="num">1023.0</span>);
+  <span class="tp">int</span>   digital  = <span class="fn">digitalRead</span>(digitalPin);
+  
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Analogni napon: "</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(analogue, <span class="num">4</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"V  |  "</span>);
+  <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"Prag: "</span>);
+  <span class="fn">Serial</span>.<span class="fn">println</span>(digital == <span class="kw">LOW</span> ? <span class="str">"🔊 ZVUK DETEKTOVAN"</span> : <span class="str">"tiho"</span>);
+  <span class="fn">delay</span>(<span class="num">50</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky037')"><span>‹</span> KY-037</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky039')">KY-039 Otkucaji <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-039 -->
+<div class="section" id="section-ky039">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-039</span></div>
+  <div class="section-header"><h2>Senzor Otkucaja Srca (Heartbeat)</h2><span class="ky-label">KY-039</span><span class="sig-analog" style="margin-left:auto">ANALOG</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul sadrži <strong>IR LED predajnik</strong> i <strong>fotodiodu</strong> kao prijemnik. Prst se stavlja između njih — IR svetlost prolazi kroz kožu, a krv apsorbuje deo svetlosti.<br><br>Sa svakim otkucajem srca, protok krvi u kapilaru varira, što menja količinu primljene IR svetlosti. Fotodioda generiše analogni signal koji predstavlja puls. <strong>⚠ Napomena: modul nije medicinsko-precizni uređaj</strong> — koristan za demonstraciju principa pulsnog oksimetra.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>Signal (S)</td><td class="conn-sig">A0</td></tr>
+        <tr><td>VCC (+)</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>GND (−)</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Detekcija pulsa pragom)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · Prst staviti između LED i fotodiode</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span>  sensorPin = <span class="kw">A0</span>;
+<span class="tp">int</span>  led       = <span class="num">13</span>;
+<span class="tp">int</span>  threshold = <span class="num">550</span>;   <span class="cmt">// Podesi prema okruženju (500–600)</span>
+<span class="tp">bool</span> lastState = <span class="kw">false</span>;
+<span class="tp">int</span>  bpm       = <span class="num">0</span>;
+<span class="tp">long</span> lastBeat  = <span class="num">0</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(led, <span class="kw">OUTPUT</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span>  val      = <span class="fn">analogRead</span>(sensorPin);
+  <span class="tp">bool</span> pulse    = (val > threshold);
+  
+  <span class="kw">if</span> (pulse && !lastState) {
+    <span class="tp">long</span> now = <span class="fn">millis</span>();
+    <span class="kw">if</span> (lastBeat > <span class="num">0</span>) {
+      bpm = <span class="num">60000</span> / (now - lastBeat);  <span class="cmt">// Izračunaj BPM</span>
+      <span class="fn">Serial</span>.<span class="fn">print</span>(<span class="str">"♥ Puls: "</span>); <span class="fn">Serial</span>.<span class="fn">print</span>(bpm); <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">" BPM"</span>);
+    }
+    lastBeat = now;
+    <span class="fn">digitalWrite</span>(led, <span class="kw">HIGH</span>);
+  } <span class="kw">else</span> <span class="kw">if</span> (!pulse) {
+    <span class="fn">digitalWrite</span>(led, <span class="kw">LOW</span>);
+  }
+  lastState = pulse;
+  <span class="fn">delay</span>(<span class="num">10</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky038')"><span>‹</span> KY-038</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky040')">KY-040 Enkoder <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-016 -->
+<div class="section" id="section-ky016">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-016</span></div>
+  <div class="section-header"><h2>3-Colour RGB LED Modul</h2><span class="ky-label">KY-016</span><span class="sig-digital" style="margin-left:auto">PWM</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul sa jednom RGB LED diodom (5mm DIP format) i tri otpornika od <strong>150Ω</strong> koji štite svaku diodu posebno. Za razliku od KY-009 (SMD), ovo je standardna 5mm kroz-rupna LED.<br><br>Sa PWM kontrolom (analogWrite) moguće je mešati crvenu, zelenu i plavu u bilo koji nijansu boje kroz additivno mešanje svetlosti.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED Crvena (R)</td><td class="conn-sig">Pin 11</td></tr>
+        <tr><td>LED Plava (B)</td><td class="conn-sig">Pin 10</td></tr>
+        <tr><td>LED Zelena (G)</td><td class="conn-sig">Pin 9</td></tr>
+        <tr><td>GND</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda (Prelaz boja sa serijskim printom)</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++ · analogWrite(0–255)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> redPin   = <span class="num">11</span>;
+<span class="tp">int</span> bluePin  = <span class="num">10</span>;
+<span class="tp">int</span> greenPin = <span class="num">9</span>;
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(redPin,   <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(bluePin,  <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(greenPin, <span class="kw">OUTPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (val = <span class="num">255</span>; val > <span class="num">0</span>; val--) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(bluePin,  <span class="num">255</span> - val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">128</span> - val);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(val, <span class="kw">DEC</span>);
+    <span class="fn">delay</span>(<span class="num">5</span>);
+  }
+  <span class="kw">for</span> (val = <span class="num">0</span>; val < <span class="num">255</span>; val++) {
+    <span class="fn">analogWrite</span>(redPin,   val);
+    <span class="fn">analogWrite</span>(bluePin,  <span class="num">255</span> - val);
+    <span class="fn">analogWrite</span>(greenPin, <span class="num">128</span> - val);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(val, <span class="kw">DEC</span>);
+    <span class="fn">delay</span>(<span class="num">5</span>);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky011')"><span>‹</span> KY-011</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky017')">KY-017 Živa <span>›</span></button>
+  </div>
+</div>
+
+<!-- KY-017 -->
+<div class="section" id="section-ky017">
+  <div class="breadcrumb"><a onclick="showSection('home')">Početna</a><span>›</span><span>KY-017</span></div>
+  <div class="section-header"><h2>Mercury Tilt Optički Modul</h2><span class="ky-label">KY-017</span><span class="sig-digital" style="margin-left:auto">DIGITAL</span></div>
+  <div class="sensor-grid">
+    <div class="info-block">
+      <div class="block-title">Opis Modula</div>
+      <div class="info-text">Modul sadrži živin prekidač, otpornik <strong>680Ω</strong> i LED indikator. U normalnom stanju (uspravno): izlaz = <strong>HIGH</strong>, LED ugašena. Kada živa poveže oba kontakta (nagib): izlaz = <strong>LOW</strong>, LED se pali.<br><br>⚠ Napomena: živini prekidači sadrže toksičnu živu — rukujte pažljivo i ne lomite kapsulu.</div>
+    </div>
+    <div class="info-block">
+      <div class="block-title">Priključci (Arduino)</div>
+      <table class="conn-table">
+        <tr><td>LED +</td><td class="conn-sig">Pin 13</td></tr>
+        <tr><td>LED −</td><td class="conn-gnd">GND</td></tr>
+        <tr><td>Sensor Signal</td><td class="conn-sig">Pin 3</td></tr>
+        <tr><td>Sensor +V</td><td class="conn-vcc">5V</td></tr>
+        <tr><td>Sensor −</td><td class="conn-gnd">GND</td></tr>
+      </table>
+    </div>
+    <div class="info-block full-width">
+      <div class="block-title">Primer Koda</div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-lang">Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopiraj</button>
+        </div>
+<pre><span class="tp">int</span> led_pin    = <span class="num">13</span>;
+<span class="tp">int</span> switch_pin = <span class="num">3</span>;    <span class="cmt">// živin prekidač signal</span>
+<span class="tp">int</span> val;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(led_pin,    <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(switch_pin, <span class="kw">INPUT</span>);
+  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  val = <span class="fn">digitalRead</span>(switch_pin);
+  <span class="kw">if</span> (val == <span class="kw">HIGH</span>) {
+    <span class="fn">digitalWrite</span>(led_pin, <span class="kw">HIGH</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Uspravno"</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(led_pin, <span class="kw">LOW</span>);
+    <span class="fn">Serial</span>.<span class="fn">println</span>(<span class="str">"Nagnuto — živa kratko spaja kontakte"</span>);
+  }
+  <span class="fn">delay</span>(<span class="num">200</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="nav-arrows">
+    <button class="nav-arrow-btn" onclick="showSensor('ky016')"><span>‹</span> KY-016</button>
+    <button class="nav-arrow-btn" onclick="showSensor('ky018')">KY-018 LDR <span>›</span></button>
+  </div>
+</div>
+
+</main>
+
+<!-- Scroll to top -->
+<div class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</div>
+
+<script>
+// ── Navigation ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  
+  const sec = document.getElementById('section-' + id);
+  const nav = document.getElementById('nav-' + id);
+  
+  if (sec) { sec.classList.add('active'); }
+  if (nav) { nav.classList.add('active'); }
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+function showSensor(id) { showSection(id); }
+
+// ── Search ──
+function filterSensors() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cards = document.querySelectorAll('.card');
+  let found = 0;
+  
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    if (text.includes(q)) {
+      card.style.display = '';
+      found++;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+  
+  if (q.length > 0) showSection('home');
+}
+
+// ── Copy code ──
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Kopirano!';
+    btn.style.color = '#69f0ae';
+    setTimeout(() => {
+      btn.textContent = 'Kopiraj';
+      btn.style.color = '';
+    }, 2000);
+  });
+}
+
+// ── Scroll progress ──
+window.addEventListener('scroll', () => {
+  const total = document.body.scrollHeight - window.innerHeight;
+  const progress = (window.scrollY / total) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+  
+  const scrollTop = document.getElementById('scrollTop');
+  if (window.scrollY > 300) scrollTop.classList.add('visible');
+  else scrollTop.classList.remove('visible');
+});
+
+// ── Mobile sidebar ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── Keyboard nav ──
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.target.matches('input')) {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('searchInput').blur();
+    document.getElementById('sidebar').classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>
